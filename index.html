@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zombie House V126</title>
+<title>Zombie House V131</title>
 <!-- V106: boss telegraphs, Shadow Hunter overhaul, and cross-device Minigun auto-fire -->
 <!-- V101: dedicated perk room and five new perks -->
 <!-- V107: Added single Punishment enemy after fast clears beyond round 15; HP starts at 1 and doubles on each consecutive fast clear. V100: no-window rooms spawn at farthest safe interior point; retain V98 PC aim assist and upper-floor safeguards -->
@@ -234,7 +234,7 @@ canvas{position:absolute;left:0;top:0;display:block}
 <b style="color:#ffd166">واجهة العرض والتوافق</b><ul style="padding-right:22px;margin-top:6px"><li>توزيع عناصر الواجهة تلقائيًا حسب أبعاد الشاشة واتجاهها.</li><li>تقليل تزاحم شريط المعلومات والأزرار على الشاشات الضيقة.</li><li>مراعاة مساحة النتوءات وشريط النظام في الهواتف.</li></ul><b style="color:#ffd166">الإعدادات</b><ul style="padding-right:22px;margin-top:6px"><li>تنظيم الإعدادات في مجموعات أوضح.</li><li>إضافة سجل تغييرات داخل اللعبة باسم «دي فلوج».</li><li>تحسين التمرير وحجم الأزرار على الشاشات الصغيرة.</li></ul><b style="color:#ffd166">ملاحظة</b><p>السجل يوضح تغييرات هذه النسخة، وليس سجلًا تلقائيًا لكل تحديث سابق.</p></div><button class="b" id="devlogClose" style="width:100%;margin-top:12px">رجوع للإعدادات</button></div></div><div id="cameraPanel" style="display:none;position:absolute;z-index:10;top:54px;right:12px;width:min(290px,92vw);max-height:calc(100% - 66px);overflow-y:auto;padding:12px;border:1px solid #8bd8ff88;border-radius:13px;background:#08131fee;box-shadow:0 5px 18px #000b;direction:rtl;font-size:13px"><b>إعدادات المنظور</b><div style="margin:10px 0 5px;color:#ffd166;font-weight:900">🛠️ أدوات المطور</div><label style="display:flex;align-items:center;gap:8px;margin:10px 0;padding:8px;border:1px solid #ffd16655;border-radius:9px;background:#33281766"><input id="devEnemyHpToggle" type="checkbox"> إظهار صحة الأعداء فوق رؤوسهم</label><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="camAuto" type="checkbox" checked> منظور تلقائي</label><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input id="autoKnifeToggle" type="checkbox"> سكينة تلقائية عند اقتراب الزومبي ثم الرجوع للسلاح</label><label style="display:block;margin:8px 0">ارتفاع الكاميرا <input id="camHeight" type="range" min="8" max="30" value="18" style="width:100%"></label><label style="display:block;margin:8px 0">بعد الكاميرا <input id="camDistance" type="range" min="0" max="24" value="13" style="width:100%"></label><label style="display:block;margin:8px 0">زاوية الرؤية <input id="camTilt" type="range" min="0" max="4" step="0.1" value="1.5" style="width:100%"></label><div style="display:flex;gap:5px;margin:9px 0"><button class="b" id="camPreset1" style="flex:1;padding:8px 3px">1 عادي</button><button class="b" id="camPreset2" style="flex:1;padding:8px 3px">2 من فوق</button><button class="b" id="camPreset3" style="flex:1;padding:8px 3px">3 عكسي</button></div><button class="b" id="camFirstPerson" style="width:100%;margin:6px 0;border-color:#ffd166;color:#ffe2a0">👁 منظور الشخص الأول: تجريبي OFF</button><button class="b" id="camClose" style="width:100%">إغلاق</button></div><button class="b" id="camOpen" style="position:absolute;right:12px;top:204px;z-index:8;display:none;padding:7px 10px;font-size:12px">📷 المنظور</button><div id="msg"></div><div id="teamArrows" aria-live="polite"></div><div id="pr"></div><div id="wbar"><button class="b warr" id="wprev" aria-label="السلاح السابق">◀</button><div id="wp"></div><button class="b warr" id="wnext" aria-label="السلاح التالي">▶</button></div>
 <div id="bt"><button class="b action" id="rl" title="إعادة التلقيم" aria-label="إعادة التلقيم">↻<small>تلقيم</small></button><button class="b action knifeAction" id="kn" title="ضربة السكينة" aria-label="ضربة السكينة">🔪<small>سكينة</small></button><button class="b action" id="ds" title="اندفاع" aria-label="اندفاع">💨<small>اندفاع</small></button><button class="b action" id="td" title="وضع الرشاش الآلي" aria-label="وضع الرشاش الآلي" style="display:none;border-color:#70e4d5;background:linear-gradient(180deg,#237f79,#123c3a)">🧨<small>رشاش ×0</small></button><button class="b action" id="by" title="تفاعل" aria-label="تفاعل">✋<small>تفاعل</small></button><button class="b action" id="au" title="التصويب التلقائي" aria-label="التصويب التلقائي">◎<small>تلقائي ✓</small></button></div>
 <div id="lv"></div><div class="stk" id="sk_m"><i></i></div><div class="stk" id="sk_a"><i></i></div>
-<div id="menu"><div id="codesPanel"><input id="gameCode" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="اكتب كود الغش"><button class="b" id="redeemCode">🎁 استبدال</button></div><div id="codeStatus"></div><h1>بيت الزومبي V121</h1><div id="mt"></div><div id="best"></div><label id="singleMapWrap" style="width:min(560px,96%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#ffe2a0;font-weight:800">🗺️ اختار ساحة المعركة<div class="mapPicker" data-map-picker="single"><button type="button" class="mapCard selected" data-map="0"><span class="mapIcon">🏚️</span><span>البيت الأصلي</span><small>Zombie House</small></button><button type="button" class="mapCard" data-map="1"><span class="mapIcon">🏭</span><span>الغرفة الطويلة</span><small>The Long Room</small></button></div><select id="singleMapSelect"><option value="0">Zombie House — البيت الأصلي</option><option value="1">The Long Room — الغرفة الطويلة</option></select></label><button class="b m" id="play">ابدأ اللعب</button><div id="charWallet">⭐ نقاط الشخصيات: <b id="charPoints">0</b></div><h3 class="charHeading">الشخصيات الأساسية</h3><div id="charSelect"><button class="b charBtn selected" data-char="normal"><span class="charIcon">🧍</span><span>الشخصية العادية</span></button><button class="b charBtn hamoCard" data-char="hamo"><span class="charIcon">💪</span><span>حمو تخين</span></button><button class="b charBtn mohamedCard" data-char="mohamed"><span class="charIcon mohamedIcon">♜</span><span>محمد بدريّة</span></button><button class="b charBtn sledgeCard" data-char="sledge"><span class="charIcon sledgeIcon">🔨</span><span>سليدج</span></button><button class="b charBtn" data-char="zandani"><span class="charIcon">👓</span><span>زنداني</span></button></div><h3 class="charHeading">الشخصيات المميزة</h3><div id="premiumChars"><button class="b charBtn premiumCard" data-char="scout"><span class="charIcon">🥷</span><span>الكشاف</span><small>250 نقطة</small></button><button class="b charBtn premiumCard" data-char="medic"><span class="charIcon">🧑‍⚕️</span><span>المسعف</span><small>500 نقطة</small></button><button class="b charBtn premiumCard" data-char="tank"><span class="charIcon">🛡️</span><span>المدرّع</span><small>750 نقطة</small></button><button class="b charBtn premiumCard" data-char="ranger"><span class="charIcon">🎯</span><span>القنّاص</span><small>1000 نقطة</small></button><button class="b charBtn premiumCard" data-char="engineer"><span class="charIcon">🔧</span><span>المهندس</span><small>1500 نقطة</small></button></div><div id="charInfo">اختر شخصية قبل بداية اللعب</div><button class="b m" id="md">الوضع: عادي</button><button class="b m" id="ins">تعليمات اللعبة</button><button class="b m" id="controlsHelp">🎮 تعليمات التحكم</button><button class="b m" id="coop">كو-اب</button><div id="coopPanel"><button class="b m" id="createRoom">إنشاء غرفة</button><input id="playerName" maxlength="8" autocomplete="off" placeholder="اسمك (8 حروف كحد أقصى)" style="box-sizing:border-box;width:100%;padding:11px;border-radius:10px;border:1px solid #ffd16688;background:#20252b;color:#fff;font:inherit;text-align:center"><input id="joinCode" inputmode="numeric" maxlength="6" placeholder="كود الغرفة من 6 أرقام"><button class="b m" id="joinRoom">انضمام للغرفة</button><button class="b m" id="closeCoop">رجوع</button></div><div id="lobbyPanel"><div id="lobbyStatus">جاري الاتصال...</div><div>كود الغرفة</div><div id="roomCodeView">------</div><div id="playerCount">اللاعبون: 0/4</div><div id="playerList"></div><label id="lobbyMapWrap" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#ffe2a0;font-weight:800">🗺️ اختيار الخريطة — الهوست<div class="mapPicker" data-map-picker="lobby"><button type="button" class="mapCard selected" data-map="0"><span class="mapIcon">🏚️</span><span>البيت الأصلي</span><small>Zombie House</small></button><button type="button" class="mapCard" data-map="1"><span class="mapIcon">🏭</span><span>الغرفة الطويلة</span><small>The Long Room</small></button></div><select id="lobbyMapSelect"><option value="0">Zombie House — البيت الأصلي</option><option value="1">The Long Room — الغرفة الطويلة</option></select></label><button class="b m" id="lobbyStart">ابدأ اللعب</button><button class="b m" id="leaveRoom">مغادرة الغرفة</button></div><button class="b m" id="achievementsBtn">🏆 الإنجازات</button><button class="b m" id="allSettingsMenuBtn">⚙️ كل إعدادات اللعبة</button><button class="b m" id="snd">الصوت: شغال 🔊</button><div id="pn"></div></div>
+<div id="menu"><div id="codesPanel"><input id="gameCode" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="اكتب كود الغش"><button class="b" id="redeemCode">🎁 استبدال</button></div><div id="codeStatus"></div><h1>بيت الزومبي V131</h1><div id="mt"></div><div id="best"></div><label id="singleMapWrap" style="width:min(560px,96%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#ffe2a0;font-weight:800">🗺️ اختار ساحة المعركة<div class="mapPicker" data-map-picker="single"><button type="button" class="mapCard selected" data-map="0"><span class="mapIcon">🏚️</span><span>البيت الأصلي</span><small>Zombie House</small></button><button type="button" class="mapCard" data-map="1"><span class="mapIcon">🏭</span><span>الغرفة الطويلة</span><small>The Long Room</small></button></div><select id="singleMapSelect"><option value="0">Zombie House — البيت الأصلي</option><option value="1">The Long Room — الغرفة الطويلة</option></select></label><button class="b m" id="play">ابدأ اللعب</button><div id="charWallet">⭐ نقاط الشخصيات: <b id="charPoints">0</b></div><h3 class="charHeading">الشخصيات الأساسية</h3><div id="charSelect"><button class="b charBtn selected" data-char="normal"><span class="charIcon">🧍</span><span>الشخصية العادية</span></button><button class="b charBtn hamoCard" data-char="hamo"><span class="charIcon">💪</span><span>حمو تخين</span></button><button class="b charBtn mohamedCard" data-char="mohamed"><span class="charIcon mohamedIcon">♜</span><span>محمد بدريّة</span></button><button class="b charBtn sledgeCard" data-char="sledge"><span class="charIcon sledgeIcon">🔨</span><span>سليدج</span></button><button class="b charBtn" data-char="zandani"><span class="charIcon">👓</span><span>زنداني</span></button></div><h3 class="charHeading">الشخصيات المميزة</h3><div id="premiumChars"><button class="b charBtn premiumCard" data-char="scout"><span class="charIcon">🥷</span><span>الكشاف</span><small>250 نقطة</small></button><button class="b charBtn premiumCard" data-char="medic"><span class="charIcon">🧑‍⚕️</span><span>المسعف</span><small>500 نقطة</small></button><button class="b charBtn premiumCard" data-char="tank"><span class="charIcon">🛡️</span><span>المدرّع</span><small>750 نقطة</small></button><button class="b charBtn premiumCard" data-char="ranger"><span class="charIcon">🎯</span><span>القنّاص</span><small>1000 نقطة</small></button><button class="b charBtn premiumCard" data-char="engineer"><span class="charIcon">🔧</span><span>المهندس</span><small>1500 نقطة</small></button></div><div id="charInfo">اختر شخصية قبل بداية اللعب</div><button class="b m" id="md">الوضع: عادي</button><button class="b m" id="ins">تعليمات اللعبة</button><button class="b m" id="controlsHelp">🎮 تعليمات التحكم</button><button class="b m" id="coop">كو-اب</button><div id="coopPanel"><button class="b m" id="createRoom">إنشاء غرفة</button><input id="playerName" maxlength="8" autocomplete="off" placeholder="اسمك (8 حروف كحد أقصى)" style="box-sizing:border-box;width:100%;padding:11px;border-radius:10px;border:1px solid #ffd16688;background:#20252b;color:#fff;font:inherit;text-align:center"><input id="joinCode" inputmode="numeric" maxlength="6" placeholder="كود الغرفة من 6 أرقام"><button class="b m" id="joinRoom">انضمام للغرفة</button><button class="b m" id="closeCoop">رجوع</button></div><div id="lobbyPanel"><div id="lobbyStatus">جاري الاتصال...</div><div>كود الغرفة</div><div id="roomCodeView">------</div><div id="playerCount">اللاعبون: 0/4</div><div id="playerList"></div><label id="lobbyMapWrap" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#ffe2a0;font-weight:800">🗺️ اختيار الخريطة — الهوست<div class="mapPicker" data-map-picker="lobby"><button type="button" class="mapCard selected" data-map="0"><span class="mapIcon">🏚️</span><span>البيت الأصلي</span><small>Zombie House</small></button><button type="button" class="mapCard" data-map="1"><span class="mapIcon">🏭</span><span>الغرفة الطويلة</span><small>The Long Room</small></button></div><select id="lobbyMapSelect"><option value="0">Zombie House — البيت الأصلي</option><option value="1">The Long Room — الغرفة الطويلة</option></select></label><button class="b m" id="lobbyStart">ابدأ اللعب</button><button class="b m" id="leaveRoom">مغادرة الغرفة</button></div><button class="b m" id="achievementsBtn">🏆 الإنجازات</button><button class="b m" id="allSettingsMenuBtn">⚙️ كل إعدادات اللعبة</button><button class="b m" id="snd">الصوت: شغال 🔊</button><div id="pn"></div></div>
 <div id="achievementsPanel" style="display:none;position:fixed;inset:0;z-index:40;background:#000e;padding:14px;overflow:auto;touch-action:pan-y"><div style="max-width:620px;margin:20px auto;padding:16px;border:1px solid #ffd16688;border-radius:16px;background:#111b25"><h2 style="color:#ffe0a0;margin-top:0">🏆 سجل الإنجازات</h2><div style="color:#cbd5df;font-size:12px;margin-bottom:10px">40 إنجازًا جديدًا بالإضافة إلى إنجازات القتل والإنجاز السري</div><div id="achievementList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px"></div><button class="b" id="closeAchievements" style="width:100%;margin-top:12px">رجوع</button></div></div><div id="graphicsPanel" aria-hidden="true"><div id="graphicsCard"><h2>إعدادات الجرافيك</h2><div id="qualityChoices"></div>
 <div id="v121PerfBox"><label class="v121-setting"><input id="graphicsAdaptive" type="checkbox" checked> <span><b>موازنة الأداء تلقائيًا</b><small>تعديل دقة العرض حسب سرعة الجهاز بدون تغيير سرعة اللعب</small></span></label><button type="button" class="b" id="optimizeNow">⚡ تفعيل إعدادات الأداء المتوازن</button></div>
 <div id="graphicsHint">الجودة الأقل تقلل الظلال والإضاءة والمؤثرات لتساعد الأجهزة الضعيفة. وضع ULTRA REALISTIC يضيف خامات وإضاءة سينمائية. وضع MAX (ما زال تجريبيًا) يعرض أعلى إعدادات الظلال والإضاءة والألوان والتفاصيل المتاحة. هذا الوضع للجماليات فقط ولا يمنح أفضلية قتالية؛ حد الزومبي 8 فقط وسرعة اللعب حتى ×5 في اللعب الفردي.
@@ -832,6 +832,7 @@ function gunMesh(k){const g=new T.Group(),mm=(geo,c,x,y,z,rx)=>part(g,geo,c,x,y,
   mm(Bx(.05,.15,.07),D,0,-.1,-.04,.3);
  }
  else{mm(Bx(.06,.1,.55),D,0,.02,.15);mm(Cy(.016,.016,.45),Mt,0,.04,.62,H);mm(Bx(.045,.24,.08),Mt,0,-.14,.12,.15);mm(Cy(.03,.03,.22),Mt,0,.11,.15,H);mm(Bx(.05,.13,.32),D,0,-.02,-.28);mm(Bx(.05,.12,.06),D,0,-.1,-.04,.3)}
+ const gripZ=({pistol:.18,revolver:.18,dualPistols:.12,smg:.28,compactSMG:.28,cryoSMG:.3,shockSMG:.3,shotgun:.42,autoShotgun:.42,doubleBarrel:.4,heavyShotgun:.43,sniper:.48,explosiveSniper:.5,marksman:.43,precisionRifle:.46,rifle:.38,burstRifle:.38,autoRifle:.38,lmg:.4,heavyLMG:.42,minigun:.36,crossbow:.3,flame:.32,venomCannon:.34,venomSprayer:.34,raygun:.25,thunder:.32,laser:.34,lightningRifle:.4,plasma:.34,burstPlasma:.36,freezeRifle:.4,frost:.28,cryoShotgun:.42,grenade:.22,mortar:.28,railgun:.48,flareCannon:.35,seekerLauncher:.38,chain:.28,sonic:.3,acid:.3,ricochet:.34,incendiary:.34,chessShot:.3})[k]??.32;g.userData.supportGrip=new T.Vector3(0,-.055,gripZ);
  const up=new T.Group();part(up,Bx(.04,.03,.5),0xd4a72c,0,.09,.25);part(up,Cy(.04,.04,.05),0xd4a72c,0,.04,.35,H);part(up,Cy(.04,.04,.05),0xd4a72c,0,.04,.55,H);const tip=new T.Mesh(Bx(.035,.035,.05),new T.MeshBasicMaterial({color:0xff8a2a}));tip.position.set(0,.04,.62);up.add(tip);up.visible=false;g.add(up);g.userData.upg=up;return g}
 function setGun(h,k,u){const q=h.userData.guns;for(const n in q){q[n].visible=n===k;if(n===k){q[n].userData.upg.visible=!!u;q[n].scale.setScalar(u?1.12:1)}}}
 function human2(shirt){const g=new T.Group(),sk=0xe8c9a0;
@@ -945,6 +946,28 @@ function dmesh(){const g=new T.Group(),c=0x5a4a3a;part(g,Cy(.2,.22,.95,10),c,0,.
  const e=new T.MeshBasicMaterial({color:0xff2222});[-.07,.07].forEach(x=>{const o=new T.Mesh(new T.SphereGeometry(.03,8,6),e);o.position.set(x,.76,.78);g.add(o)});
  const legs=[[-.15,.35],[.15,.35],[-.15,-.35],[.15,-.35]].map(([x,z])=>{const p=new T.Group();p.position.set(x,.4,z);g.add(p);part(p,Cy(.05,.04,.4,6),c,0,-.2,0);return p});g.userData={legs};scene.add(g);return g}
 function spit(o,p){const q=mkZ(uid+'p'+(zid++),o.x,o.z,0,'p');q.st=2;q.hp=1;q.sp=4.6;q.life=9;q.fx=p.x-o.x;q.fz=p.z-o.z;o.fireAnim=.42;sfx('hit')}
+// V131: two-hand firearm grip IK + preserve Moai backflip animation during locomotion.
+const zhGripWorld=new T.Vector3(),zhGripLocal=new T.Vector3(),zhGripDir=new T.Vector3(),zhGripDown=new T.Vector3(0,-1,0),zhGripQuat=new T.Quaternion();
+function zhApplySupportGrip(h){
+ const u=h.userData;if(!u||!u.arms||!u.guns)return;
+ let gun=null,key='';
+ for(const n in u.guns){if(u.guns[n].visible){gun=u.guns[n];key=n;break}}
+ const support=u.arms[0];
+ if(!gun||!WP[key]||WP[key].melee){support.scale.set(1,1,1);return}
+ // Recompute the support-hand target from the active weapon transform every frame.
+ // This keeps the off-hand attached during aim, recoil, movement and weapon swaps.
+ h.updateMatrixWorld(true);
+ const anchor=gun.userData.supportGrip||zhGripWorld.set(0,-.055,.32);
+ gun.localToWorld(zhGripWorld.copy(anchor));
+ h.worldToLocal(zhGripLocal.copy(zhGripWorld));
+ zhGripDir.subVectors(zhGripLocal,support.position);
+ const length=Math.max(.08,zhGripDir.length());
+ zhGripDir.multiplyScalar(1/length);
+ zhGripQuat.setFromUnitVectors(zhGripDown,zhGripDir);
+ support.quaternion.copy(zhGripQuat);
+ support.scale.set(1,length/.63,1);
+}
+
 function pose(h,ph,k,rel,run){const u=h.userData;let d=rel,sg=1;if(d>1.5708){d-=Math.PI;sg=-1}else if(d<-1.5708){d+=Math.PI;sg=-1}
  u.legs.forEach((l,i)=>{l.rotation.order='YXZ';l.rotation.y=d;l.rotation.x=Math.sin(ph+(i?Math.PI:0))*(.72+.38*run)*k*sg});
  if(!u.arms)return;const s=Math.sin(ph)*k,q=1-run;
@@ -955,23 +978,26 @@ function pose(h,ph,k,rel,run){const u=h.userData;let d=rel,sg=1;if(d>1.5708){d-=
   // The support arm stays steady; the knife is attached to the moving arm.
   u.arms[0].rotation.set(-1.12,.10,-.03);
   u.arms[1].rotation.set(-1.02-strike*.92+Math.sin(ph*2)*.14*run,-.28-strike*.12,-.10-strike*.22+Math.cos(ph*2)*.08*run);
- }else if(u.guns&&u.guns.pistol&&!u.guns.pistol.visible){
+ }else if(u.guns&&Object.keys(u.guns).some(n=>u.guns[n].visible&&WP[n]&&!WP[n].melee)){
   // Non-pistol firearms use a compact low-ready run: elbows stay bent and
   // the weapon remains close to the torso instead of swinging above the head.
   // Small alternating movement keeps the run animated without breaking grip.
   const bob=Math.sin(ph*2)*run;
   const sway=Math.sin(ph)*run;
-  u.arms[0].rotation.set(-1.12+ bob*.025,-.40+sway*.025,.22+ bob*.025);
-  u.arms[1].rotation.set(-1.12+ bob*.025,.18+sway*.025,-.12- bob*.025-recoil*.12);
+  // Both arms stay in a coordinated two-hand ready pose while the weapon
+  // remains mounted to the firing hand; the support arm no longer swings away.
+  u.arms[0].rotation.set(-1.16+bob*.018,-.30+sway*.018,.16+bob*.018);
+  u.arms[1].rotation.set(-1.14+bob*.018,.16+sway*.018,-.10-bob*.018-recoil*.10);
+  zhApplySupportGrip(h);
  }else{
   // Keep the original quicker one-handed pistol running animation.
+  u.arms[0].scale.set(1,1,1);
   u.arms[0].rotation.set(-1.35*q-1.45*run+recoil*.08,-.40*q-.12*run,.18*run-recoil*.06);
   u.arms[1].rotation.set(-1.12*q+(-.3+.9*s)*run-recoil*.48,.18*q+.42*run,-.20*run+recoil*.16);
  }}
 // state
 let selectedCharacter='normal';
-const PREMIUM_CHARS={scout:{cost:250,name:'الكشاف',info:'سرعة حركة +18%، لكن الصحة أقل 10%.',speed:1.18,hp:.9,ammo:1,damage:1,fire:1,reload:1},medic:{cost:500,name:'المسعف',info:'صحة قصوى +25%، ويستعيد 2 صحة كل 5 ثوانٍ أثناء اللعب.',speed:1,hp:1.25,ammo:1,damage:1,fire:1,reload:1},tank:{cost:750,name:'المدرّع',info:'صحة قصوى +45%، لكن سرعة الحركة أقل 12%.',speed:.88,hp:1.45,ammo:1,damage:1,fire:1,reload:1},ranger:{cost:1000,name:'القنّاص',info:'ضرر الأسلحة +20% وسرعة الإطلاق +10%.',speed:1,hp:1,ammo:1,damage:1.2,fire:.9,reload:1},engineer:{cost:1500,name:'المهندس',info:'حجم مخزن الذخيرة +25% وسرعة إعادة التلقيم +20%.',speed:1,hp:1,ammo:1.25,damage:1,fire:1,reload:.8},allround:{cost:10000,name:'الكل في الكل',info:'درع Juggernaut ثقيل. قدرات الشخصيات الأساسية، وثلاث قدرات مميزة: المسعف والمدرّع والقنّاص.',speed:1.05,hp:1.45,ammo:1.25,damage:1.2,fire:.9,reload:.9}};
-let characterPoints=0,unlockedCharacters=['normal','hamo','mohamed','sledge','zandani'];
+const PREMIUM_CHARS={scout:{cost:250,name:'الكشاف',info:'سرعة حركة +18%، لكن الصحة أقل 10%.',speed:1.18,hp:.9,ammo:1,damage:1,fire:1,reload:1},medic:{cost:500,name:'المسعف',info:'صحة قصوى +25%، ويستعيد 2 صحة كل 5 ثوانٍ أثناء اللعب.',speed:1,hp:1.25,ammo:1,damage:1,fire:1,reload:1},tank:{cost:750,name:'المدرّع',info:'صحة قصوى +45%، لكن سرعة الحركة أقل 12%.',speed:.88,hp:1.45,ammo:1,damage:1,fire:1,reload:1},ranger:{cost:1000,name:'القنّاص',info:'ضرر الأسلحة +20% وسرعة الإطلاق +10%.',speed:1,hp:1,ammo:1,damage:1.2,fire:.9,reload:1},engineer:{cost:1500,name:'المهندس',info:'حجم مخزن الذخيرة +25% وسرعة إعادة التلقيم +20%.',speed:1,hp:1,ammo:1.25,damage:1,fire:1,reload:.8},allround:{cost:10000,name:'الكل في الكل',info:'درع Juggernaut ثقيل. قدرات الشخصيات الأساسية، وثلاث قدرات مميزة: المسعف والمدرّع والقنّاص.',speed:1.05,hp:1.45,ammo:1.25,damage:1.2,fire:.9,reload:.9}};let characterPoints=0,unlockedCharacters=['normal','hamo','mohamed','sledge','zandani'];
 try{characterPoints=Math.max(0,+localStorage.getItem('zh_char_points')||0);const saved=JSON.parse(localStorage.getItem('zh_unlocked_chars')||'[]');unlockedCharacters=[...new Set([...unlockedCharacters,...saved.filter(k=>PREMIUM_CHARS[k])])]}catch(e){}
 function saveCharacterProgress(){try{localStorage.setItem('zh_char_points',String(characterPoints));localStorage.setItem('zh_unlocked_chars',JSON.stringify(unlockedCharacters))}catch(e){}}
 function characterStats(k=me.char){return PREMIUM_CHARS[k]||{speed:1,hp:1,ammo:1,damage:1,fire:1,reload:1}}
@@ -1926,11 +1952,11 @@ function updateAbdul(dt){
   hurt(target,dmg,0,1);
  }
 }
-/* V127 — Parry system, Giga Chad exclusive guard, and Giga boss stone counter. */
+/* V128 — Moai placement, upstairs doorway clearance, and high tucked backflip. */
 PREMIUM_CHARS.giga={cost:0,name:'جيجا تشاد',info:'ملك الأورا: +50% لكل الإحصائيات الإيجابية، هالة تسبب 5 ضرر كل ثانية، وكل تطوير سلاح يزيد ضرره 5% خلال الجولة الحالية.',speed:1.5,hp:1.5,ammo:1.5,damage:1.5,fire:.6667,reload:.6667};
 CHAR_INFO.giga=PREMIUM_CHARS.giga.info;
 let zhGigaWeaponPower=0,zhGigaFixedGoldHit=false,zhGigaAuraT=0,zhGigaRunPhase=0,zhGigaMusicTimer=0,zhGigaMusicElapsed=0,zhGigaMusicBeat=0;
-// V127 — Parry system.
+// V128 — Parry system.
 let zhParryUntil=0,zhParryStarted=0,zhParryEndMax=0,zhParryStone=null,zhStatueFlip=null;
 function zhParryAllowed(){return playing&&!menuOn&&!me.dead&&(me.char==='giga'||!!(zhGigaFight&&zhGigaFight.active))}
 function zhParryActive(){return performance.now()<zhParryUntil}
@@ -1970,8 +1996,7 @@ function zhGigaEnhance(model){
  // Face silhouette, swept hair, brows, eyes, nose, jaw and a shaped beard.
  zhGigaMesh(extra,new T.SphereGeometry(.24,56,40),skinLight,0,1.765,.018,1.02,1.12,.95);
  zhGigaMesh(extra,new T.SphereGeometry(.245,56,40),hairMat,0,1.93,-.018,1,.64,1.02);
- zhGigaMesh(extra,new T.SphereGeometry(.155,40,28),hairMat,0,1.985,-.125,1,.55,1.35);
- for(const side of [-1,1]){
+ zhGigaMesh(extra,new T.SphereGeometry(.155,40,28),hairMat,0,1.985,-.125,1,.55,1.35); for(const side of [-1,1]){
   zhGigaMesh(extra,new T.SphereGeometry(.09,32,20),hairMat,side*.17,1.885,-.01,.72,1.15,.9);
   const brow=zhGigaMesh(extra,new T.BoxGeometry(.145,.036,.05),beardMat,side*.078,1.84,.207);brow.rotation.z=side*.08;
   zhGigaMesh(extra,new T.SphereGeometry(.043,24,16),white,side*.075,1.785,.218,1,1,.7);
@@ -2065,7 +2090,7 @@ function zhGigaMakeUpperRoom(){
  // The room connects to the upstairs support room through the centered south doorway.
  box(.8,7,36,-24,7.5,-118,wallMat);box(.8,7,36,24,7.5,-118,wallMat);
  box(21,7,.8,-13.5,7.5,-136,wallMat);box(21,7,.8,13.5,7.5,-136,wallMat);
- box(21,7,.8,-13.5,7.5,-100,wallMat);box(21,7,.8,13.5,7.5,-100,wallMat);
+ box(13,7,.8,-17.5,7.5,-100,wallMat);box(13,7,.8,17.5,7.5,-100,wallMat);
  for(let x=-20;x<=20;x+=8){box(.22,5.8,.3,x,7,-135.25,gold)}
  const arch=new T.Mesh(new T.TorusGeometry(3.6,.12,14,64),gold);arch.position.set(0,7.2,-135.5);g.add(arch);
  const light=new T.PointLight(0xffd17a,1.35,44,2);light.position.set(0,9,-118);g.add(light);
@@ -2074,8 +2099,8 @@ function zhGigaMakeUpperRoom(){
   {x0:23.6,x1:24.4,z0:-136,z1:-100,y0:4,y1:11},
   {x0:-24,x1:-3,z0:-136.4,z1:-135.6,y0:4,y1:11},
   {x0:3,x1:24,z0:-136.4,z1:-135.6,y0:4,y1:11},
-  {x0:-24,x1:-3,z0:-100.4,z1:-99.6,y0:4,y1:11},
-  {x0:3,x1:24,z0:-100.4,z1:-99.6,y0:4,y1:11}
+  {x0:-24,x1:-11,z0:-100.4,z1:-99.6,y0:4,y1:11},
+  {x0:11,x1:24,z0:-100.4,z1:-99.6,y0:4,y1:11}
  ];
  g.visible=false;scene.add(g);
 }
@@ -2098,7 +2123,7 @@ function zhGigaMakeCenterBoard(){
 function zhGigaSetupQuest(){
  zhGigaMakeRoom();zhGigaMakeUpperRoom();zhGigaMakeCenterBoard();if(zhGigaQuest.moai)for(const old of zhGigaQuest.moai){if(old.mesh)scene.remove(old.mesh);if(old.tag)scene.remove(old.tag)}zhGigaQuest={phase:'hunt',moai:[],activated:0,sequence:[],previewIndex:0,previewClock:0,progress:0,lastTile:-1,inside:false,doorOpen:false,complete:false};
  zhGigaRoomTiles.forEach(t=>zhGigaPulseTile(t,false));zhGigaCenterPads.forEach(t=>zhGigaPulseTile(t,false));zhGigaPuzzleRoom.visible=false;zhGigaUpperRoom.visible=false;if(DS[14]&&DS[14].open)setDoor(14,0);zhGigaPuzzleRoom.userData.entryGate.visible=true;zhGigaPuzzleRoom.userData.secondGate.visible=true;zhGigaSyncRoomWalls();
- const p1=[{x:-7,z:-7,y:1.15},{x:7,z:-6,y:1.15},{x:-7,z:7,y:1.15},{x:7,z:7,y:1.15},{x:0,z:-8,y:1.15}][Math.floor(Math.random()*5)];
+ const p1={x:0,z:5.8,y:1.15}; // V128: fixed clear spot, away from the three furniture props.
  const p2=[{x:34,z:-5,y:1.15},{x:38,z:0,y:1.15},{x:34,z:5,y:1.15},{x:31,z:0,y:1.15}][Math.floor(Math.random()*4)];
  const poses=[p1,p2,{x:0,z:-118,y:5.15}];
  if(DS[14]&&DS[14].lb)zhGigaSetLabelText(DS[14].lb,'غرفة المواي الثالثة|افتح الباب العلوي مجانًا');
@@ -2109,9 +2134,9 @@ function zhGigaShowSequence(inside=false){
  const arr=inside?zhGigaRoomTiles:zhGigaCenterPads;arr.forEach(t=>zhGigaPulseTile(t,false));zhGigaQuest.phase=inside?'replay':'preview';zhGigaQuest.previewIndex=0;zhGigaQuest.previewClock=.35;zhGigaQuest.progress=0;zhGigaQuest.lastTile=-1;
  note(inside?'احفظ ترتيب الأضواء مرة أخرى':'احفظ ترتيب الأضواء الستة جيدًا',3.2);
 }
-function zhGigaActivateMoai(i){const m=zhGigaQuest.moai[i];if(!m||m.active)return;const destinations=[{x:0,z:0},{x:34,z:0},{x:0,z:-118}],dest=destinations[i]||{x:0,z:0};zhStatueFlip={start:performance.now(),duration:2600,fromX:me.x,fromZ:me.z,toX:dest.x,toZ:dest.z,fromY:me.y};m.active=true;m.animT=0;m.mesh.userData.baseGlow.material.opacity=.95;m.mesh.userData.rune.visible=true;zhGigaQuest.activated++;zhGigaSetLabelText(m.tag,'تم التفعيل ✓|المواي '+(i+1));m.mesh.traverse(o=>{if(o.material&&o.material.color&&o.material.color.getHex()===0x77766e){o.material=o.material.clone();o.material.emissive=new T.Color(0x243d48);o.material.emissiveIntensity=.42}});burst(m.pos.x,m.pos.y||0,m.pos.z,18,4,0x8feaff);sfx('lvl');note('تم تفعيل تمثال المواي '+zhGigaQuest.activated+'/3',2.4);if(zhGigaQuest.activated===3){const pool=[0,1,2,3,4,5,6,7,8];for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}zhGigaQuest.sequence=pool.slice(0,6);
+function zhGigaActivateMoai(i){const m=zhGigaQuest.moai[i];if(!m||m.active)return;const destinations=[{x:0,z:0,y:0},{x:34,z:0,y:0},{x:0,z:0,y:0}],dest=destinations[i]||{x:0,z:0,y:0};const roomCenter=dest;zhStatueFlip={start:performance.now(),duration:2700,fromX:me.x,fromZ:me.z,fromY:me.y,face:Math.atan2(roomCenter.x-me.x,roomCenter.z-me.z),toX:dest.x,toZ:dest.z,toY:dest.y};m.active=true;m.animT=0;m.mesh.userData.baseGlow.material.opacity=.95;m.mesh.userData.rune.visible=true;zhGigaQuest.activated++;zhGigaSetLabelText(m.tag,'تم التفعيل ✓|المواي '+(i+1));m.mesh.traverse(o=>{if(o.material&&o.material.color&&o.material.color.getHex()===0x77766e){o.material=o.material.clone();o.material.emissive=new T.Color(0x243d48);o.material.emissiveIntensity=.42}});burst(m.pos.x,m.pos.y||0,m.pos.z,18,4,0x8feaff);sfx('lvl');note('تم تفعيل تمثال المواي '+zhGigaQuest.activated+'/3',2.4);if(zhGigaQuest.activated===3){const pool=[0,1,2,3,4,5,6,7,8];for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}zhGigaQuest.sequence=pool.slice(0,6);
   // Return to the middle and illuminate the exact path, one position at a time.
-  me.x=0;me.z=0;me.y=0;camx=0;camz=0;me.inv=2;secretDoorUnlocked=true;secretDoorGroup.visible=true;secretLabel.visible=true;zhGigaSetLabelText(secretLabel,'باب المواي|اتبع تسلسل النور');zhGigaShowSequence(false);}
+  me.inv=2;secretDoorUnlocked=true;secretDoorGroup.visible=true;secretLabel.visible=true;zhGigaSetLabelText(secretLabel,'باب المواي|اتبع تسلسل النور');zhGigaShowSequence(false);}
 }
 function zhGigaActivatePuzzleTile(index){if(zhGigaQuest.phase!=='puzzle'||zhGigaQuest.lastTile===index)return;zhGigaQuest.lastTile=index;const wanted=zhGigaQuest.sequence[zhGigaQuest.progress];if(index===wanted){zhGigaPulseTile(zhGigaRoomTiles[index],true);sfx('buy');zhGigaQuest.progress++;note('المسار صحيح '+zhGigaQuest.progress+'/6',1.2);if(zhGigaQuest.progress>=zhGigaQuest.sequence.length){zhGigaQuest.complete=true;zhGigaQuest.phase='gate';zhGigaPuzzleRoom.userData.secondGate.visible=false;zhGigaSyncRoomWalls();note('تم حفظ المسار! افتح الطريق إلى الغرفة العلوية والباب الثاني',4);sfx('lvl')}}else{note('الترتيب خطأ! رجعت لنقطة المنتصف، حاول تاني',2.3);me.x=0;me.z=0;me.y=0;camx=0;camz=0;me.inv=1.6;zhGigaShowSequence(false)}}
 function zhGigaShowConfirm(){const panel=$('zhGigaConfirm');if(panel)panel.style.display='flex'}
@@ -2224,7 +2249,29 @@ const zhGigaRebindInteract=()=>{const b=$('by');if(b)b.onclick=()=>buy()};zhGiga
 const zhGigaOldNewGame=newGame;
 newGame=function(){zhGigaStopMusic();zhGigaWon=false;zhGigaSyncRoomWalls();if(zhGigaFight&&zhGigaFight.active){zhGigaFight.active=false;zhGigaArenaToggle(false);if(zhGigaBoss&&Z.has(zhGigaBoss.id))rmZ(zhGigaBoss.id)}zhGigaFight=null;zhGigaBoss=null;zhGigaGolden=null;zhGigaWeaponPower=0;zhGigaAuraT=0;zhGigaOldNewGame();if(activeMapId===0){zhGigaSetupQuest()}else{zhGigaQuest.phase='idle';zhGigaQuest.moai=[];if(zhGigaPuzzleRoom)zhGigaPuzzleRoom.visible=false;if(zhGigaUpperRoom)zhGigaUpperRoom.visible=false;zhGigaSyncRoomWalls()}}
 const zhGigaOldStep=step;
-step=function(dt){const px=me.x,pz=me.z;zhGigaOldStep(dt);zhParryRefreshButton();if(zhStatueFlip&&meMesh){const f=zhStatueFlip,t=Math.min(1,(performance.now()-f.start)/f.duration),ease=t*t*(3-2*t);me.x=f.fromX+(f.toX-f.fromX)*ease;me.z=f.fromZ+(f.toZ-f.fromZ)*ease;me.y=f.fromY+Math.sin(t*Math.PI)*1.05;meMesh.position.set(me.x,me.y+Math.sin(t*Math.PI)*.12,me.z);meMesh.rotation.order='YXZ';meMesh.rotation.x=Math.PI*2*t;meMesh.rotation.y=me.fa;if(t>=1){me.x=f.toX;me.z=f.toZ;me.y=gy(me.x,me.z);meMesh.position.set(me.x,me.y,me.z);meMesh.rotation.x=0;zhStatueFlip=null;me.inv=Math.max(me.inv||0,.6);note('اكتمل قلب اللاعب — وصلت لمنتصف الغرفة',1.8)}}const dist=Math.hypot(me.x-px,me.z-pz),speed=dt>0?dist/dt:0,target=Math.max(0,Math.min(1,speed/8.5));if(meMesh&&playing){zhGigaRunPhase+=dist*1.18;me.ph=zhGigaRunPhase;const blend=target;meMesh.position.y=me.y+Math.abs(Math.sin(zhGigaRunPhase*2))*.045*blend;pose(meMesh,zhGigaRunPhase,blend,0,blend);if(me.char==='giga'&&zhGigaAuraMesh)zhGigaAuraMesh.visible=true}
+step=function(dt){const px=me.x,pz=me.z;zhGigaOldStep(dt);zhParryRefreshButton();if(zhStatueFlip&&meMesh){
+ const f=zhStatueFlip,t=Math.min(1,(performance.now()-f.start)/f.duration);
+ // Freeze ordinary movement and combat input while the scripted traversal owns player motion.
+ for(const key in keys)keys[key]=false;me.a=f.face;me.fa=f.face;
+ // V131: face the destination, rise above the doorway, travel through a smooth arc,
+ // tuck into a full backward rotation, then land upright at the destination.
+ const faceT=Math.min(1,t/.16);
+ const travelT=Math.max(0,Math.min(1,(t-.12)/.72));
+ const flipT=Math.max(0,Math.min(1,(t-.22)/.56));
+ const tuck=Math.sin(flipT*Math.PI);
+ const travelEase=travelT*travelT*(3-2*travelT);
+ const jumpArc=Math.sin(Math.PI*Math.min(1,Math.max(0,t)));
+ const lift=7.5*jumpArc;
+ me.x=f.fromX+(f.toX-f.fromX)*travelEase;
+ me.z=f.fromZ+(f.toZ-f.fromZ)*travelEase;
+ const floorY=f.fromY+(f.toY-f.fromY)*travelEase;
+ me.y=floorY+lift;
+ meMesh.position.set(me.x,me.y,me.z);meMesh.rotation.order='YXZ';
+ meMesh.rotation.y=f.face;
+ meMesh.rotation.x=-Math.PI*2*flipT;
+ meMesh.scale.set(1+.16*tuck,1-.32*tuck,1+.16*tuck);
+ if(t>=1){me.x=f.toX;me.z=f.toZ;me.y=Number.isFinite(f.toY)?f.toY:gy(me.x,me.z);meMesh.position.set(me.x,me.y,me.z);meMesh.rotation.set(0,f.face,0);meMesh.scale.set(1,1,1);me.fa=f.face;camx=me.x;camz=me.z;me.a=f.face;me.fa=f.face;zhStatueFlip=null;me.inv=Math.max(me.inv||0,.8);note('اكتمل الباك فليب — وصلت إلى منتصف المنطقة',1.8)}
+ }const dist=Math.hypot(me.x-px,me.z-pz),speed=dt>0?dist/dt:0,target=Math.max(0,Math.min(1,speed/8.5));if(meMesh&&playing){zhGigaRunPhase+=dist*1.18;me.ph=zhGigaRunPhase;const blend=target;if(!zhStatueFlip){meMesh.position.y=me.y+Math.abs(Math.sin(zhGigaRunPhase*2))*.045*blend;pose(meMesh,zhGigaRunPhase,blend,0,blend)}if(me.char==='giga'&&zhGigaAuraMesh)zhGigaAuraMesh.visible=true}
  if(zhGigaBoss&&Z.has(zhGigaBoss.id)&&zhGigaBoss.m){zhGigaBoss.m.scale.setScalar(2.65)}zhGigaUpdateQuest(dt)};
 const zhGigaOldBossLook=setBossLook;
 setBossLook=function(o,bi){if(bi!==6)return zhGigaOldBossLook(o,bi);if(o.m)scene.remove(o.m);o.m=human2(0x2d3033);styleAvatar(o.m,'normal',0x2d3033);zhGigaSetLook(o.m,true);o.m.userData.zhGigaBoss=1;o.m.userData.bossLook=6;o.bossIndex=6;o.bossName='ملك الأورا';o.m.scale.setScalar(1.48);return o.m};

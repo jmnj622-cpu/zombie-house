@@ -2129,7 +2129,7 @@ function updateAbdul(dt){
 /* V132 — V128 baseline + advanced weapon grip, Moai traversal, doorway, and stability fixes. */
 PREMIUM_CHARS.giga={cost:0,name:'جيجا تشاد',info:'ملك الأورا: +50% لكل الإحصائيات الإيجابية، هالة تسبب 5 ضرر كل ثانية، وكل تطوير سلاح يزيد ضرره 5% خلال الجولة الحالية.',speed:1.5,hp:1.5,ammo:1.5,damage:1.5,fire:.6667,reload:.6667};
 CHAR_INFO.giga=PREMIUM_CHARS.giga.info;
-let zhGigaWeaponPower=0,zhGigaFixedGoldHit=false,zhGigaAuraT=0,zhGigaRunPhase=0,zhGigaMusicTimer=0,zhGigaMusicElapsed=0,zhGigaMusicBeat=0;
+let zhGigaWeaponPower=0,zhGigaFixedGoldHit=false,zhGigaAuraT=0,zhGigaRunPhase=0,zhGigaMusicTimer=0,zhGigaMusicElapsed=0,zhGigaMusicBeat=0,zhGigaAudio=null,zhGigaMusicCycles=0;
 // V128 baseline — parry system retained unchanged.
 let zhParryUntil=0,zhParryStarted=0,zhParryEndMax=0,zhParryStone=null,zhStatueFlip=null;
 function zhParryAllowed(){return playing&&!menuOn&&!me.dead&&(me.char==='giga'||!!(zhGigaFight&&zhGigaFight.active))}
@@ -2407,8 +2407,8 @@ function zhGigaUpdateQuest(dt){
 function zhGigaEndFight(defeated){
  if(!zhGigaFight||!zhGigaFight.active||zhGigaFight.returning)return;defeated=!!zhGigaWon;zhGigaFight.returning=true;zhGigaFight.active=false;zhGigaStopMusic();zhGigaRemoveBeam();zhGigaMarkers.forEach(zhGigaCleanupEffect);zhGigaMarkers=[];if(zhParryStone){zhGigaCleanupEffect(zhParryStone.mesh);zhParryStone=null}zhGigaProjectiles.forEach(p=>zhGigaCleanupEffect(p.m));zhGigaProjectiles=[];if(zhGigaGolden){zhGigaCleanupEffect(zhGigaGolden.mesh);zhGigaGolden=null}zhGigaArenaToggle(false);if(!defeated&&zhGigaBoss&&Z.has(zhGigaBoss.id))rmZ(zhGigaBoss.id);activeMapId=0;me.x=0;me.z=3;me.y=0;camx=0;camz=3;me.dead=0;me.downed=0;me.hp=Math.max(1,Math.min(hpMax(),me.hp));me.inv=2;RD.st='wait';RD.t=3;RD.left=0;RD.sp=0;note(defeated?'🏆 سقط ملك الأورا! تم فتح شخصية جيجا تشاد والإنجاز الجديد':'انتهت المحاولة. تقدر تستعد وتبدأ جولة جديدة',5);if(defeated){if(!unlockedCharacters.includes('giga'))unlockedCharacters.push('giga');saveCharacterProgress();unlockAchievement('giga_chad_slayer');renderCharacterMenu();sfx('lvl')}zhGigaFight=null;zhGigaBoss=null;
 }
-function zhGigaStartMusic(){zhGigaStopMusic();zhGigaMusicElapsed=0;zhGigaMusicBeat=0;zhGigaMusicTimer=setInterval(()=>{if(!zhGigaFight||!zhGigaFight.active||!sfxOn)return;zhGigaMusicElapsed+=.25;if(zhGigaMusicElapsed>=131)zhGigaMusicElapsed=0;if(zhGigaMusicElapsed<126){zhGigaMusicBeat+=.25;if(zhGigaMusicBeat>=.72){zhGigaMusicBeat=0;const notes=[55,65.41,82.41,73.42,61.74,49,73.42,98];const n=notes[Math.floor((zhGigaMusicElapsed/.72)%notes.length)];tone(n,n*.98,.62,'sawtooth',.055);if(Math.floor(zhGigaMusicElapsed)%4===0)tone(n/2,n/2,.85,'sine',.07)}}},250)}
-function zhGigaStopMusic(){if(zhGigaMusicTimer){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}zhGigaMusicElapsed=0;zhGigaMusicBeat=0}
+function zhGigaStartMusic(){zhGigaStopMusic();zhGigaMusicCycles=0;zhGigaMusicElapsed=0;try{zhGigaAudio=new Audio('./giga_chad_theme_twice.mp3');zhGigaAudio.preload='auto';zhGigaAudio.loop=false;zhGigaAudio.volume=.9;const playPromise=zhGigaAudio.play();if(playPromise&&playPromise.catch)playPromise.catch(err=>console.warn('Giga Chad theme playback failed',err));}catch(err){console.warn('Giga Chad theme unavailable',err)}zhGigaMusicTimer=setInterval(()=>{if(!zhGigaFight||!zhGigaFight.active||!zhGigaAudio)return;zhGigaMusicElapsed=zhGigaAudio.currentTime;if(zhGigaMusicElapsed>=128&&zhGigaMusicCycles===0)zhGigaMusicCycles=1;if(zhGigaAudio.ended){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}},100)}
+function zhGigaStopMusic(){if(zhGigaMusicTimer){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}if(zhGigaAudio){zhGigaAudio.pause();zhGigaAudio.currentTime=0;zhGigaAudio=null}zhGigaMusicElapsed=0;zhGigaMusicBeat=0;zhGigaMusicCycles=0}
 
 // Re-route the legacy $100,000 secret door to the three-Moai memory challenge.
 const zhGigaOldNearAct=nearAct;
@@ -2448,7 +2448,7 @@ rmZ=function(id,d){const o=Z.get(id);if(o&&o.bossIndex===6){if(o.hp<=0)zhGigaWon
 const zhGigaOldDamage=damageBoost;
 // PREMIUM_CHARS supplies the permanent 1.5× character multipliers; the run-local PAP bonus is applied to weapon hits.
 const zhGigaOldHurt=hurt;
-hurt=function(o,d,kn,q){let hit=Math.round(d*(me.char==='giga'&&!zhGigaFixedGoldHit?1+zhGigaWeaponPower:1));if(o&&o.bossIndex===6&&zhGigaFight&&zhGigaFight.active&&zhGigaFight.elapsed<126&&o.hp-hit<=0)hit=Math.max(0,o.hp-1);zhGigaOldHurt(o,hit,kn,q)};
+hurt=function(o,d,kn,q){let hit=Math.round(d*(me.char==='giga'&&!zhGigaFixedGoldHit?1+zhGigaWeaponPower:1));if(o&&o.bossIndex===6&&zhGigaFight&&zhGigaFight.active&&zhGigaAudio&&!zhGigaAudio.ended&&zhGigaAudio.currentTime<128&&o.hp-hit<5000)hit=Math.max(0,o.hp-5000);zhGigaOldHurt(o,hit,kn,q)};
 // First and second Pack-a-Punch purchases each add +5% to Giga Chad's weapon power for this run only.
 const zhGigaOldPapBuy=buy;
 // buy() wrapper above handles normal PAP by calling the original buy; intercept the actual upgrade branch by observing state change.

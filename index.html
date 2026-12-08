@@ -2238,7 +2238,22 @@ function zhGigaEnhance(model){
   zhGigaMesh(extra,new T.SphereGeometry(.12,32,24),skinLight,side*.375,1.17,.035,1.08,1.22,1.0);
   if(u.arms&&u.arms[side===-1?0:1])zhGigaMesh(u.arms[side===-1?0:1],new T.SphereGeometry(.095,32,24),skinLight,0,-.31,.012,1.08,1.65,1.0);
  }
- for(let row=0;row<3;row++)for(const side of [-1,1])zhGigaMesh(extra,new T.SphereGeometry(.07,28,20),skinLight,side*.082,1.25-row*.13,.225,.9,.78,.55);
+ // Dense athletic anatomy: neck, trapezius, pectorals, lats, separated abs and forearm definition.
+ zhGigaMesh(extra,new T.CylinderGeometry(.105,.135,.23,32),skin,0,1.64,-.015);
+ for(const side of [-1,1]){
+  zhGigaMesh(extra,new T.SphereGeometry(.155,40,28),skinLight,side*.16,1.51,.13,1.35,.72,.62);
+  zhGigaMesh(extra,new T.SphereGeometry(.13,36,24),skin,side*.29,1.31,-.035,1.18,1.35,.8);
+  zhGigaMesh(extra,new T.SphereGeometry(.095,32,24),skinLight,side*.13,1.22,.195,1,.78,.52);
+  for(let row=0;row<3;row++)zhGigaMesh(extra,new T.SphereGeometry(.066,28,20),skinLight,side*(.078+row*.012),1.25-row*.13,.225,.9,.78,.55);
+  if(u.arms&&u.arms[side===-1?0:1]){
+   const arm=u.arms[side===-1?0:1];
+   zhGigaMesh(arm,new T.SphereGeometry(.105,32,24),skin,0,-.48,.015,1.02,1.48,.92);
+   zhGigaMesh(arm,new T.SphereGeometry(.075,28,20),skinLight,0,-.69,.025,1,.92,.92);
+  }
+ }
+ zhGigaMesh(extra,new T.SphereGeometry(.135,36,28),skin,0,1.68,.11,.92,.9,.85);
+ zhGigaMesh(extra,new T.SphereGeometry(.20,40,28),hairMat,-.035,1.94,-.075,1.12,.52,1.12);
+ zhGigaMesh(extra,new T.SphereGeometry(.115,32,24),hairMat,.105,2.025,-.12,1.1,.38,1.25);
  zhGigaMesh(extra,new T.CylinderGeometry(.31,.33,.12,32),cloth,0,.98,0);
  const badge=zhGigaMesh(extra,new T.TorusGeometry(.095,.018,12,48),gold,0,1.04,.31);badge.rotation.x=Math.PI/2;
  const emblem=zhGigaMesh(extra,new T.SphereGeometry(.045,24,18),gold,0,1.38,.27,.8,.8,.35);
@@ -2432,7 +2447,7 @@ function zhGigaUpdateAttacks(dt){
  }else if(f.state==='punchWarn'){
   if(f.stateT>1.15){zhGigaMarkers.forEach(zhGigaCleanupEffect);zhGigaMarkers=[];f.state='punchDash';f.stateT=0;f.punchX=cx;f.punchZ=cz;f.punchDX=Math.sin(f.lockAngle);f.punchDZ=Math.cos(f.lockAngle)}
  }else if(f.state==='punchDash'){
-  const travel=Math.min(1,f.stateT/.82);b.x=f.punchX+f.punchDX*30*travel;b.z=f.punchZ+f.punchDZ*30*travel;if(f.stateT>=.82){burst(b.x,0,b.z,34,8,0xd9a34e);if(Math.hypot(me.x-b.x,me.z-b.z)<5.3)dmgMe(45);b.x=cx;b.z=cz;f.state='idle';f.attackCooldown=3.2}
+  const travel=Math.min(1,f.stateT/.82);b.x=f.punchX+f.punchDX*30*travel;b.z=f.punchZ+f.punchDZ*30*travel;const punchArm=arms[0];if(punchArm){const punchEase=Math.sin(Math.PI*travel);punchArm.rotation.set(-1.08-1.25*punchEase,-.3,-.58-.38*punchEase)}b.m.rotation.x=-.12*Math.sin(Math.PI*travel);if(f.stateT>=.82){burst(b.x,0,b.z,12,8,0xd9a34e);noise(.42,.85,520);tone(105,26,.62,'sawtooth',.22);const shock=new T.Mesh(new T.TorusGeometry(2.2,.16,10,48),new T.MeshBasicMaterial({color:0xffc66a,transparent:true,opacity:.9}));shock.rotation.x=Math.PI/2;shock.position.set(b.x,.18,b.z);scene.add(shock);fxs.push({m:shock,t:.25,r:3.2});if(Math.hypot(me.x-b.x,me.z-b.z)<5.3)dmgMe(45);b.x=cx;b.z=cz;b.m.rotation.x=0;if(punchArm)punchArm.rotation.set(-1.08,-.3,.1);f.state='idle';f.attackCooldown=3.2}
  }else if(f.state==='throneWarn'){
   if(f.stateT>1.6){const pts=zhGigaMarkers.map(m=>({x:m.position.x,z:m.position.z}));zhGigaMarkers.forEach(zhGigaCleanupEffect);zhGigaMarkers=[];for(const p of pts){const col=new T.Mesh(new T.CylinderGeometry(.85,.85,12,16),new T.MeshBasicMaterial({color:0xffd15e,transparent:true,opacity:.82,depthWrite:false}));col.position.set(p.x,6,p.z);scene.add(col);zhGigaMarkers.push(col);if(Math.hypot(me.x-p.x,me.z-p.z)<2.7)dmgMe(35)}f.state='throneFire';f.stateT=0}
  }else if(f.state==='throneFire'){
@@ -2499,7 +2514,7 @@ rmZ=function(id,d){const o=Z.get(id);if(o&&o.bossIndex===6){if(o.hp<=0)zhGigaWon
 const zhGigaOldDamage=damageBoost;
 // PREMIUM_CHARS supplies the permanent 1.5× character multipliers; the run-local PAP bonus is applied to weapon hits.
 const zhGigaOldHurt=hurt;
-hurt=function(o,d,kn,q){let hit=Math.round(d*(me.char==='giga'&&!zhGigaFixedGoldHit?1+zhGigaWeaponPower:1));if(o&&o.bossIndex===6&&zhGigaFight&&zhGigaFight.active&&zhGigaMusicCycles===0&&o.hp-hit<=0)hit=Math.max(0,o.hp-1);zhGigaOldHurt(o,hit,kn,q)};
+hurt=function(o,d,kn,q){let hit=Math.round(d*(me.char==='giga'&&!zhGigaFixedGoldHit?1+zhGigaWeaponPower:1));if(o&&o.bossIndex===6&&zhGigaFight&&zhGigaFight.active&&zhGigaMusicCycles===0&&o.hp-hit<5000)hit=Math.max(0,o.hp-5000);zhGigaOldHurt(o,hit,kn,q)};
 // First and second Pack-a-Punch purchases each add +5% to Giga Chad's weapon power for this run only.
 const zhGigaOldPapBuy=buy;
 // buy() wrapper above handles normal PAP by calling the original buy; intercept the actual upgrade branch by observing state change.

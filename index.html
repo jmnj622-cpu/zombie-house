@@ -2190,7 +2190,7 @@ function zhParrySuccess(){const now=performance.now();if(now>=zhParryUntil)retur
 
 let zhGigaQuest={phase:'idle',moai:[],activated:0,sequence:[],previewIndex:0,previewClock:0,progress:0,lastTile:-1,inside:false,doorOpen:false,complete:false};
 let zhGigaPuzzleRoom=null,zhGigaUpperRoom=null,zhGigaUpperRoomWalls=[],zhGigaRoomWalls=[],zhGigaCenterPads=[],zhGigaRoomTiles=[],zhGigaBossArena=null,zhGigaArenaWalls=[],zhGigaArenaCenter={x:-160,z:0},zhGigaFight=null,zhGigaBoss=null,zhGigaGolden=null,zhGigaGoldTimer=60,zhGigaBeam=null,zhGigaMarkers=[],zhGigaProjectiles=[];
-let zhGigaSkinTexture=null,zhGigaTextureSize=0,zhGigaMaterials=[],zhGigaModels=new Set(),zhGigaAuraMesh=null,zhGigaWon=false;
+let zhGigaSkinTexture=null,zhGigaTextureSize=0,zhGigaMaterials=[],zhGigaModels=new Set(),zhGigaAuraMesh=null,zhGigaWon=false,zhGigaMusicCycles=0;
 
 function zhGigaMakeTexture(){
  if(graphicsQuality===0)return null;
@@ -2389,7 +2389,7 @@ function zhGigaMakeBoss(){
 function zhGigaStartFight(){
  zhGigaCloseConfirm();if(room){note('المهمة السرية لملك الأورا متاحة حاليًا في اللعب الفردي فقط؛ تجنبنا تشغيلها جماعيًا قبل مزامنة الزعيم',5);return}
  zhGigaArenaToggle(true);for(const id of [...Z.keys()])rmZ(id);activeMapId=1;me.x=zhGigaArenaCenter.x;me.z=zhGigaArenaCenter.z+27;me.y=0;me.fa=0;me.a=0;me.hp=hpMax();me.dead=0;me.downed=0;me.inv=2;camx=me.x;camz=me.z;RD.st='run';RD.sp=0;RD.left=0;RD.bs=1;RD.go=0;
- zhGigaWon=false;zhGigaBoss=zhGigaMakeBoss();zhGigaFight={active:true,elapsed:0,attackIndex:0,attackCooldown:4.5,state:'idle',stateT:0,attackClock:0,lockAngle:0,beamHit:0,projectileT:0,goldTime:60,returning:false};zhGigaGolden=null;zhGigaGoldTimer=60;zhGigaProjectiles=[];zhGigaMarkers=[];zhGigaBeam=null;note('👑 ملك الأورا ظهر! 500,000 صحة — استعد للمعركة',5);sfx('round');zhGigaStartMusic();
+ zhGigaWon=false;zhGigaMusicCycles=0;zhGigaBoss=zhGigaMakeBoss();zhGigaFight={active:true,elapsed:0,attackIndex:0,attackCooldown:4.5,state:'idle',stateT:0,attackClock:0,lockAngle:0,beamHit:0,projectileT:0,goldTime:60,returning:false};zhGigaGolden=null;zhGigaGoldTimer=60;zhGigaProjectiles=[];zhGigaMarkers=[];zhGigaBeam=null;note('👑 ملك الأورا ظهر! 500,000 صحة — استعد للمعركة',5);sfx('round');zhGigaStartMusic();
 }
 function zhGigaCleanupEffect(o){if(o&&o.parent)o.parent.remove(o);if(o&&o.geometry)o.geometry.dispose();if(o&&o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}}
 function zhGigaRemoveBeam(){if(zhGigaBeam){zhGigaCleanupEffect(zhGigaBeam);zhGigaBeam=null}}
@@ -2458,8 +2458,8 @@ function zhGigaUpdateQuest(dt){
 function zhGigaEndFight(defeated){
  if(!zhGigaFight||!zhGigaFight.active||zhGigaFight.returning)return;defeated=!!zhGigaWon;zhGigaFight.returning=true;zhGigaFight.active=false;zhGigaStopMusic();zhGigaRemoveBeam();zhGigaMarkers.forEach(zhGigaCleanupEffect);zhGigaMarkers=[];if(zhParryStone){zhGigaCleanupEffect(zhParryStone.mesh);zhParryStone=null}zhGigaProjectiles.forEach(p=>zhGigaCleanupEffect(p.m));zhGigaProjectiles=[];if(zhGigaGolden){zhGigaCleanupEffect(zhGigaGolden.mesh);zhGigaGolden=null}zhGigaArenaToggle(false);if(!defeated&&zhGigaBoss&&Z.has(zhGigaBoss.id))rmZ(zhGigaBoss.id);activeMapId=0;me.x=0;me.z=3;me.y=0;camx=0;camz=3;me.dead=0;me.downed=0;me.hp=Math.max(1,Math.min(hpMax(),me.hp));me.inv=2;RD.st='wait';RD.t=3;RD.left=0;RD.sp=0;note(defeated?'🏆 سقط ملك الأورا! تم فتح شخصية جيجا تشاد والإنجاز الجديد':'انتهت المحاولة. تقدر تستعد وتبدأ جولة جديدة',5);if(defeated){if(!unlockedCharacters.includes('giga'))unlockedCharacters.push('giga');saveCharacterProgress();unlockAchievement('giga_chad_slayer');renderCharacterMenu();sfx('lvl')}zhGigaFight=null;zhGigaBoss=null;
 }
-function zhGigaStartMusic(){zhGigaStopMusic();zhGigaMusicElapsed=0;zhGigaMusicBeat=0;zhGigaMusicTimer=setInterval(()=>{if(!zhGigaFight||!zhGigaFight.active||!sfxOn)return;zhGigaMusicElapsed+=.25;if(zhGigaMusicElapsed>=131)zhGigaMusicElapsed=0;if(zhGigaMusicElapsed<126){zhGigaMusicBeat+=.25;if(zhGigaMusicBeat>=.72){zhGigaMusicBeat=0;const notes=[55,65.41,82.41,73.42,61.74,49,73.42,98];const n=notes[Math.floor((zhGigaMusicElapsed/.72)%notes.length)];tone(n,n*.98,.62,'sawtooth',.055);if(Math.floor(zhGigaMusicElapsed)%4===0)tone(n/2,n/2,.85,'sine',.07)}}},250)}
-function zhGigaStopMusic(){if(zhGigaMusicTimer){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}zhGigaMusicElapsed=0;zhGigaMusicBeat=0}
+function zhGigaStartMusic(){zhGigaStopMusic();zhGigaMusicCycles=0;zhGigaMusicElapsed=0;zhGigaMusicBeat=0;zhGigaMusicTimer=setInterval(()=>{if(!zhGigaFight||!zhGigaFight.active)return;if(!sfxOn)return;zhGigaMusicElapsed+=.25;if(zhGigaMusicElapsed>=128){zhGigaMusicCycles++;if(zhGigaMusicCycles>=2){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0;zhGigaMusicElapsed=128;return}zhGigaMusicElapsed=0;zhGigaMusicBeat=0}if(zhGigaMusicCycles===0&&zhGigaMusicElapsed<128){zhGigaMusicBeat+=.25;if(zhGigaMusicBeat>=.72){zhGigaMusicBeat=0;const notes=[55,65.41,82.41,73.42,61.74,49,73.42,98];const n=notes[Math.floor((zhGigaMusicElapsed/.72)%notes.length)];tone(n,n*.98,.62,'sawtooth',.055);if(Math.floor(zhGigaMusicElapsed)%4===0)tone(n/2,n/2,.85,'sine',.07)}}},250)}
+function zhGigaStopMusic(){if(zhGigaMusicTimer){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}zhGigaMusicElapsed=0;zhGigaMusicBeat=0;zhGigaMusicCycles=0}
 
 // Re-route the legacy $100,000 secret door to the three-Moai memory challenge.
 const zhGigaOldNearAct=nearAct;
@@ -2499,7 +2499,7 @@ rmZ=function(id,d){const o=Z.get(id);if(o&&o.bossIndex===6){if(o.hp<=0)zhGigaWon
 const zhGigaOldDamage=damageBoost;
 // PREMIUM_CHARS supplies the permanent 1.5× character multipliers; the run-local PAP bonus is applied to weapon hits.
 const zhGigaOldHurt=hurt;
-hurt=function(o,d,kn,q){let hit=Math.round(d*(me.char==='giga'&&!zhGigaFixedGoldHit?1+zhGigaWeaponPower:1));if(o&&o.bossIndex===6&&zhGigaFight&&zhGigaFight.active&&zhGigaFight.elapsed<126&&o.hp-hit<=0)hit=Math.max(0,o.hp-1);zhGigaOldHurt(o,hit,kn,q)};
+hurt=function(o,d,kn,q){let hit=Math.round(d*(me.char==='giga'&&!zhGigaFixedGoldHit?1+zhGigaWeaponPower:1));if(o&&o.bossIndex===6&&zhGigaFight&&zhGigaFight.active&&zhGigaMusicCycles===0&&o.hp-hit<=0)hit=Math.max(0,o.hp-1);zhGigaOldHurt(o,hit,kn,q)};
 // First and second Pack-a-Punch purchases each add +5% to Giga Chad's weapon power for this run only.
 const zhGigaOldPapBuy=buy;
 // buy() wrapper above handles normal PAP by calling the original buy; intercept the actual upgrade branch by observing state change.

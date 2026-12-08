@@ -2096,6 +2096,7 @@ function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed)
  updateTurrets(dt);
  $('pr').textContent=promptOf(a)||hintTx();$('by').style.display=a?'block':'none';
  gT-=dt;if(gT<=0&&Z.size){gT=1.5+Math.random()*2.5;sfx('groan')}if(noteT>0)noteT-=dt;msg.textContent=noteT>0?noteTx:''}
+}
 window.getZombieHouseLastError=()=>window._zhStepFault||window._zhRenderFault||'لا يوجد خطأ مسجل';let fpsFrames=0,fpsStamp=performance.now(),lastIdleRender=0;
 function syncPerfControls(){const a=$('settingsAdaptive'),b=$('graphicsAdaptive'),f=$('settingsFps');if(a)a.checked=adaptivePerformance;if(b)b.checked=adaptivePerformance;if(f)f.checked=showPerfHud}
 function setAdaptivePerformance(on){adaptivePerformance=!!on;adaptiveSlow=0;adaptiveFast=0;try{localStorage.setItem('zh_perf_adaptive',adaptivePerformance?'1':'0')}catch(e){}syncPerfControls()}

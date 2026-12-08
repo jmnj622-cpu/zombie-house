@@ -2,6 +2,64 @@
 <html lang="ar" dir="rtl"><head>
 <!-- V116: fitted rounded goggles and torso-hugging armor, corrected floating accessories -->
 <!-- V96: guard removed legacy settings buttons so startup initialization continues; based on V94 --><meta charset="utf-8">
+<script id="zh-ui-watchdog-v1">
+(function(){
+ 'use strict';
+ var bootStage='HTML loaded', lastError=null, panel=null, report=null, checkTimer=0;
+ window.__zhBootStage=bootStage;
+ function stage(v){bootStage=v;window.__zhBootStage=v}
+ function ensure(){
+  if(panel||!document.body)return;
+  var style=document.createElement('style');
+  style.textContent='#zhDiagFab{position:fixed;top:8px;left:8px;z-index:2147483647;padding:8px 11px;border:1px solid #8bd8ff;border-radius:10px;background:#102333;color:#fff;font:800 12px system-ui;box-shadow:0 3px 12px #000b;touch-action:manipulation}#zhDiagPanel{position:fixed;inset:0;z-index:2147483647;display:none;overflow:auto;background:#05090ef5;color:#f4f7fa;padding:16px;direction:rtl;font:14px/1.7 system-ui;touch-action:pan-y}#zhDiagPanel .zhDiagCard{max-width:760px;margin:18px auto;padding:16px;border:1px solid #62c9ff;border-radius:14px;background:#111d28;box-shadow:0 10px 30px #000b}#zhDiagPanel h2{margin:0 0 8px;color:#8bd8ff;font-size:20px}#zhDiagPanel pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto;padding:10px;border-radius:8px;background:#050b11;color:#ffe2a0;font:12px/1.5 ui-monospace,monospace;user-select:text}#zhDiagPanel button{margin:5px;padding:9px 13px;border:1px solid #ffffff55;border-radius:9px;background:#263c50;color:#fff;font:800 13px system-ui}';
+  document.head.appendChild(style);
+  var fab=document.createElement('button');fab.id='zhDiagFab';fab.type='button';fab.textContent='🛠 فحص اللعبة';fab.onclick=function(){show(true)};document.body.appendChild(fab);
+  panel=document.createElement('div');panel.id='zhDiagPanel';panel.innerHTML='<div class="zhDiagCard"><h2>تقرير تشخيص واجهة Zombie House</h2><p id="zhDiagSummary">جارٍ الفحص...</p><pre id="zhDiagDetails"></pre><button type="button" id="zhDiagClose">إغلاق التقرير</button><button type="button" id="zhDiagCopy">نسخ التقرير</button></div>';document.body.appendChild(panel);
+  document.getElementById('zhDiagClose').onclick=function(){panel.style.display='none'};
+  document.getElementById('zhDiagCopy').onclick=function(){var t=report||makeReport();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){document.getElementById('zhDiagSummary').textContent='تم نسخ التقرير.'}).catch(function(){document.getElementById('zhDiagSummary').textContent='تعذر النسخ؛ التقرير ظاهر ويمكن تحديده يدويًا.'});else document.getElementById('zhDiagSummary').textContent='النسخ غير مدعوم؛ حدد التقرير يدويًا.'};
+ }
+ function makeReport(){
+  var ids=['app','menu','play','hud','bt','msg','fs','wbar','mt','best'], missing=[], lines=[];
+  ids.forEach(function(id){var el=document.getElementById(id);if(!el){missing.push('#'+id);lines.push('#'+id+': MISSING');return}var cs=getComputedStyle(el),r=el.getBoundingClientRect();lines.push('#'+id+': exists; display='+cs.display+'; visibility='+cs.visibility+'; opacity='+cs.opacity+'; size='+Math.round(r.width)+'x'+Math.round(r.height))});
+  var menu=document.getElementById('menu'), menuVisible=!!menu&&getComputedStyle(menu).display!=='none'&&getComputedStyle(menu).visibility!=='hidden'&&menu.getBoundingClientRect().width>0&&menu.getBoundingClientRect().height>0;
+  lines.unshift('وقت الفحص: '+new Date().toLocaleString(),'مرحلة الإقلاع الأخيرة: '+bootStage,'عنوان الصفحة: '+location.href,'قائمة البداية ظاهرة: '+(menuVisible?'نعم':'لا'),'عناصر UI مفقودة: '+(missing.length?missing.join(', '):'لا يوجد'),'حالة اللعب: playing='+String(window.playing)+'; menuOn='+String(window.menuOn));
+  if(lastError){lines.push('--- LAST ERROR ---',lastError)}
+  if(window._zhStepFault)lines.push('--- SIMULATION FAULT ---',String(window._zhStepFault));
+  if(window._zhRenderFault)lines.push('--- RENDER FAULT ---',String(window._zhRenderFault));
+  if(window.__zhLastResourceError)lines.push('--- RESOURCE ERROR ---',window.__zhLastResourceError);
+  return lines.join('\n');
+ }
+ function show(force){
+  ensure();if(!panel)return;
+  report=makeReport();
+  var missing=report.indexOf('عناصر UI مفقودة: لا يوجد')<0;
+  var bad=!document.getElementById('menu')||getComputedStyle(document.getElementById('menu')).display==='none';
+  document.getElementById('zhDiagSummary').textContent=lastError?'تم رصد خطأ JavaScript. انسخ التقرير وأرسله لتحديد السطر المسبب.':(missing||bad?'تم اكتشاف نقص أو اختفاء في عناصر الواجهة.':'الفحص اكتمل؛ عناصر الواجهة الأساسية موجودة. لو الشاشة ما زالت زرقاء، أرسل التقرير.'); 
+  document.getElementById('zhDiagDetails').textContent=report;
+  if(force||lastError||missing||bad)panel.style.display='block';
+ }
+ window.addEventListener('error',function(e){
+  var loc=(e.filename||location.href)+':'+(e.lineno||0)+':'+(e.colno||0);
+  lastError='JavaScript error: '+(e.message||'Unknown error')+'\nLocation: '+loc+(e.error&&e.error.stack?'\nStack: '+e.error.stack:'');
+  stage('JavaScript error captured');setTimeout(function(){show(true)},0);
+ },true);
+ window.addEventListener('unhandledrejection',function(e){
+  var reason=e.reason, stack=reason&&(reason.stack||reason.message)||String(reason);
+  lastError='Unhandled Promise rejection: '+stack;stage('Unhandled promise rejection');setTimeout(function(){show(true)},0);
+ });
+ window.addEventListener('error',function(e){if(e.target&&e.target!==window){window.__zhLastResourceError=(e.target.src||e.target.href||e.target.tagName||'resource')+' failed to load';setTimeout(function(){show(false)},0)}},true);
+ function startupCheck(){
+  ensure();if(!panel)return;
+  stage('Startup watchdog check');
+  var menu=document.getElementById('menu'), play=document.getElementById('play'), app=document.getElementById('app');
+  var hidden=!menu||!play||!app||(menu&&getComputedStyle(menu).display==='none');
+  if(hidden||lastError)show(true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){stage('DOM ready');ensure();checkTimer=setTimeout(startupCheck,4500)});
+ else{ensure();checkTimer=setTimeout(startupCheck,4500)}
+ window.addEventListener('load',function(){stage('Page load event');});
+})();
+</script>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2594,5 +2652,6 @@ function loop(){requestAnimationFrame(loop);zombiePathBudget=1;if(!Number.isFini
 if($('graphicsSettingsBtn'))$('graphicsSettingsBtn').onclick=()=>{$('graphicsPanel').style.display='flex';$('graphicsPanel').setAttribute('aria-hidden','false');renderQualityChoices()};$('closeGraphics').onclick=()=>{$('graphicsPanel').style.display='none';$('graphicsPanel').setAttribute('aria-hidden','true');if(playing){$('gameSettingsPanel').style.display='block';menuOn=true;resumeGameRender()}};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.mapCard,.charBtn');if(b){b.style.transform='scale(.96)';b.style.filter='brightness(1.25)'}},{passive:true});document.addEventListener('pointerup',()=>document.querySelectorAll('button,.mapCard,.charBtn').forEach(b=>{b.style.transform='';b.style.filter=''}),{passive:true});document.addEventListener('pointercancel',()=>document.querySelectorAll('button,.mapCard,.charBtn').forEach(b=>{b.style.transform='';b.style.filter=''}),{passive:true});
 // V124: collect player bug reports and export them as a text file.
+window.__zhBootStage='Final startup: calling showMenu and loop';
 showMenu('');loop();
 </script></body></html>

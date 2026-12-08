@@ -542,7 +542,7 @@ wall('x',-12,-12,12,WG,0,3);wall('x',12,-12,12,WG,0,3);wall('z',-12,-12,12,WG,0,
 wall('z',-8,-30,-12,[[-21,3,'win']],0,3);wall('z',8,-30,-12,[[-21,3,'win']],0,3);wall('x',-30,-8,8,[[0,5.2,'door']],0,3);
 wall('z',-8,12,28,[[21,3,'win']],0,3);wall('z',8,12,28,[[21,3,'win']],0,3);wall('x',28,-8,8,[[0,5.2,'door']],0,3);
 wall('x',-8,12,28,[[20,3,'win']],0,3);wall('x',8,12,28,[[20,3,'win']],0,3);wall('z',28,-8,8,[[0,5.2,'door']],0,3);wall('x',-8,28,44,[],0,3);wall('x',8,28,44,[],0,3);wall('z',44,-8,8,[],0,3);
-wall('x',-8,-28,-12,[[-20,3,'win']],0,3);wall('x',8,-28,-12,[[-20,3,'win']],0,3);wall('z',-28,-8,8,[[0,5.2,'door']],0,3);wall('x',-8,-44,-28,[],0,3);wall('x',8,-44,-28,[],0,3);wall('z',-44,-8,8,[],0,3);
+wall('x',-8,-28,-12,[[-20,3,'win']],0,3);wall('x',8,-28,-12,[[-20,3,'win']],0,3);wall('z',-28,-8,8,[[0,5.2,'door']],0,3);wall('x',-8,-44,-28,[],0,3);wall('x',8,-44,-28,[],0,3);/* V142: removed legacy $10,000 ending wall only. */
 wall('z',-2.5,-36,-30,[],0,8);wall('z',2.5,-36,-30,[],0,8);
 wall('z',-8,-52,-36,[],4,3.2);wall('z',8,-52,-36,[],4,3.2);wall('x',-52,-8,8,[[0,5.2,'door']],4,3.2);wall('z',-8,-68,-52,[],4,3.2);wall('z',8,-68,-52,[],4,3.2);wall('x',-68,-8,8,[[0,5.2,'open']],4,3.2);wall('x',-36,-8,8,[[0,5,'open']],4,3.2);
 // New upper-floor hub plus three side rooms. All are on the existing upstairs level (Y=4).
@@ -550,7 +550,7 @@ wall('z',-8,-84,-68,[[-76,5.2,'door']],4,3.2);wall('z',8,-84,-68,[[-76,5.2,'door
 wall('x',-84,-8,8,[[0,5.2,'door']],4,3.2);
 wall('z',-24,-84,-68,[],4,3.2);wall('x',-84,-24,-8,[],4,3.2);wall('x',-68,-24,-8,[],4,3.2);wall('z',-8,-84,-68,[[-76,5.2,'door']],4,3.2);
 wall('z',24,-84,-68,[],4,3.2);wall('x',-84,8,24,[],4,3.2);wall('x',-68,8,24,[],4,3.2);wall('z',8,-84,-68,[[-76,5.2,'door']],4,3.2);
-wall('z',-8,-100,-84,[],4,3.2);wall('z',8,-100,-84,[],4,3.2);wall('x',-84,-8,8,[[0,5.2,'door']],4,3.2);wall('x',-100,-8,8,[],4,3.2);
+wall('z',-8,-100,-84,[],4,3.2);wall('z',8,-100,-84,[],4,3.2);wall('x',-84,-8,8,[[0,5.2,'door']],4,3.2);/* V139 FIX: leave a real 5.2-unit opening in the previous room's north wall; DS[14] controls the door leaf and collision at this exact doorway. */wall('x',-100,-8,8,[[0,5.2,'door']],4,3.2);
 
 wall('z',-2.5,28,34,[],-4,7);wall('z',2.5,28,34,[],-4,7);
 wall('z',-8,34,50,[],-4,6.6,0x555a55);wall('z',8,34,50,[],-4,6.6,0x555a55);wall('x',50,-8,8,[[0,5.2,'door']],-4,6.6,0x555a55);wall('z',-8,50,66,[],-4,6.6,0x555a55);wall('z',8,50,66,[],-4,6.6,0x555a55);wall('x',66,-8,8,[[0,4.8,'open']],-4,6.6,0x555a55);wbox(65.82,66.18,-2.4,2.4,-4,-3.42,0x77746a,0); // V100: a low, non-blocking sill marks the bottom return entrance.
@@ -997,8 +997,7 @@ function human2(shirt){const g=new T.Group(),sk=0xe8c9a0;
  const medicMark=part(g,Bx(.12,.34,.055),0xe8f4ec,0,1.2,.29);medicMark.visible=false;
  const medicCross=part(g,Bx(.34,.11,.06),0x31c66b,0,1.2,.33);medicCross.visible=false;
  const armorL=part(g,Bx(.22,.28,.32),0x596875,-.29,1.48,0);armorL.visible=false;
- const armorR=part(g,Bx(.22,.28,.32),0x596875,.29,1.48,0);armorR.visible=false;
- const hood=part(g,Sp(.27,.28,.29),0x28384c,0,1.83,-.04);hood.visible=false;
+ const armorR=part(g,Bx(.22,.28,.32),0x596875,.29,1.48,0);armorR.visible=false; const hood=part(g,Sp(.27,.28,.29),0x28384c,0,1.83,-.04);hood.visible=false;
  const goggles=part(g,Bx(.34,.09,.07),0x8bd8e8,0,1.82,.21);goggles.visible=false;
  const juggerHelmet=part(g,Sp(.31,.25,.30),0x3c4852,0,1.91,-.015);juggerHelmet.visible=false;const juggerFace=part(g,Bx(.30,.13,.10),0x1a252d,0,1.76,.235);juggerFace.visible=false;const juggerStripe=part(g,Bx(.25,.035,.07),0xd3a84b,0,2.08,.015);juggerStripe.visible=false;
  const juggerChest=part(g,Sp(.5,.56,.43,.28),0x46545e,0,1.36,.12);juggerChest.visible=false;const juggerChestCore=part(g,Sp(.16,1.05,1.05,.34),0x26333d,0,1.38,.365);juggerChestCore.visible=false;const juggerShoulderL=part(g,Sp(.18,1.18,.92,1.08),0x596873,-.31,1.51,.015);juggerShoulderL.visible=false;const juggerShoulderR=part(g,Sp(.18,1.18,.92,1.08),0x596873,.31,1.51,.015);juggerShoulderR.visible=false;const juggerArmL=part(g,Cy(.105,.12,.32,12),0x394852,-.34,1.18,.015,0,.18);juggerArmL.visible=false;const juggerArmR=part(g,Cy(.105,.12,.32,12),0x394852,.34,1.18,.015,0,-.18);juggerArmR.visible=false;const juggerBelt=part(g,Cy(.31,.31,.12,18),0x252f36,0,.99,0);juggerBelt.visible=false;const juggerKneeL=part(g,Sp(.13,1.18,.82,1.05),0x596873,-.14,.52,.055);juggerKneeL.visible=false;const juggerKneeR=part(g,Sp(.13,1.18,.82,1.05),0x596873,.14,.52,.055);juggerKneeR.visible=false;
@@ -1997,8 +1996,7 @@ function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed)
   o.t+=dt*8;o.fl=Math.max(0,o.fl-dt);if(o.fireAnim>0)o.fireAnim=Math.max(0,o.fireAnim-dt);const s=(o.ty==='b'?1.8:1)*(1+(o.fl>0?.15:0)),w=WN[o.wi];let vy=0;
   if(o.st===1){const u=w.dx*(o.x-w.x)+w.dz*(o.z-w.z);vy=Math.max(0,1.15*(1-(u/1.6)**2))}
   o.y+=(gy(o.x,o.z)-o.y)*Math.min(1,dt*12);o.m.position.set(o.x,o.y+vy+(o.st===2?Math.abs(Math.sin(o.t))*.06:0),o.z);if(Math.hypot(o.x-me.x,o.z-me.z)<34||((window._zhVisualTick=(window._zhVisualTick||0)+1)%4===0))updateZombieHpTag(o);o.m.rotation.y=Math.atan2(o.fx,o.fz);o.m.scale.set(s,s,s);
-  // الزومبي البعيد يظل يتحرك ويُحاكى، لكن نوقف تحريك الأطراف التفصيلي لتخفيف حمل الغرف البعيدة.
-  if(Math.hypot(o.x-me.x,o.z-me.z)<48){const u2=o.m.userData;if(u2.sh)u2.sh.visible=!!o.defl;if(u2.legs)u2.legs.forEach((l,i)=>{l.rotation.x=Math.sin(o.t+(i%2?Math.PI:0))*.9*(vy>0?.18:1)});if(u2.arms){const f=o.fireAnim>0?Math.sin((1-o.fireAnim/.42)*Math.PI):0,walking=o.st===2&&o.ty!=='p'&&o.fireAnim<=0;u2.arms.forEach((a,i)=>{const swing=walking?Math.sin(o.t*.62+(i?Math.PI:0))*.32:0;a.rotation.x=-1.42+swing-f*.92;a.rotation.z=(i===0?-.12:.12)+swing*(i===0?-.35:.35)+f*(i===0?-.45:.45)})}}}
+  // الزومبي البعيد يظل يتحرك ويُحاكى، لكن نوقف تحريك الأطراف التفصيلي لتخفيف حمل الغرف البعيدة.  if(Math.hypot(o.x-me.x,o.z-me.z)<48){const u2=o.m.userData;if(u2.sh)u2.sh.visible=!!o.defl;if(u2.legs)u2.legs.forEach((l,i)=>{l.rotation.x=Math.sin(o.t+(i%2?Math.PI:0))*.9*(vy>0?.18:1)});if(u2.arms){const f=o.fireAnim>0?Math.sin((1-o.fireAnim/.42)*Math.PI):0,walking=o.st===2&&o.ty!=='p'&&o.fireAnim<=0;u2.arms.forEach((a,i)=>{const swing=walking?Math.sin(o.t*.62+(i?Math.PI:0))*.32:0;a.rotation.x=-1.42+swing-f*.92;a.rotation.z=(i===0?-.12:.12)+swing*(i===0?-.35:.35)+f*(i===0?-.45:.45)})}}}
  pres-=dt;if(room&&pres<=0){pres=.18;room.presence({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),a:+me.a.toFixed(2),hp:Math.round(me.hp),downed:me.downed?1:0,downAt:me.downed?(me.downAt||Date.now()):0,w:me.wk,u:me.up[me.wk]?1:0,ch:me.char,r:me.rk>.5?1:0,pr:zhParryActive()?1:0,sf:zhStatueFlip?Math.sin(Math.min(1,(performance.now()-zhStatueFlip.start)/zhStatueFlip.duration)*Math.PI*2)*Math.PI*2:0,n:name})}
  const oth=others(),live=new Set();
  if(room&&!me.dead&&!me.downed){let helping=null;for(const p of oth){const pr=p.presence||{};if(!pr.downed)continue;const d=Math.hypot(me.x-pr.x,me.z-pr.z);if(d<=2.2){helping=p;break}}if(helping){const key=helping.peer;reviveProgress[key]=(reviveProgress[key]||0)+dt;const remain=Math.max(0,3-reviveProgress[key]);note('🩹 إنقاذ '+(helping.name||'زميلك')+' — '+remain.toFixed(1)+' ث',.25);if(reviveProgress[key]>=3){room.emit('revive',{target:key});delete reviveProgress[key];note('💚 أرسلت طلب إنعاش لزميلك',1.5)}}else reviveProgress={};}
@@ -2119,6 +2117,7 @@ function updateAbdul(dt){
   hurt(target,dmg,0,1);
  }
 }
+/* V142 MAIN — restored stable V139 UI/quest base, six-circle puzzle, legacy $10,000 wall removed. */
 /* V132 — V128 baseline + advanced weapon grip, Moai traversal, doorway, and stability fixes. */
 PREMIUM_CHARS.giga={cost:0,name:'جيجا تشاد',info:'ملك الأورا: +50% لكل الإحصائيات الإيجابية، هالة تسبب 5 ضرر كل ثانية، وكل تطوير سلاح يزيد ضرره 5% خلال الجولة الحالية.',speed:1.5,hp:1.5,ammo:1.5,damage:1.5,fire:.6667,reload:.6667};
 CHAR_INFO.giga=PREMIUM_CHARS.giga.info;
@@ -2238,7 +2237,7 @@ function zhGigaMakeRoom(){
  for(let x=-84;x<=-42;x+=10){box(.24,5.8,.32,x,2.9,-30.25,trim);box(.24,5.8,.32,x,2.9,30.25,trim)}
  const gate=new T.Mesh(new T.BoxGeometry(.32,5.4,14),new T.MeshStandardMaterial({color:0x251b16,metalness:.55,roughness:.34,emissive:0x2d2009,emissiveIntensity:.4}));gate.position.set(-37,2.7,0);g.add(gate);g.userData.entryGate=gate;
  const second=new T.Mesh(new T.BoxGeometry(10,5.4,.36),new T.MeshStandardMaterial({color:0x191c22,metalness:.7,roughness:.28,emissive:0x4a3510,emissiveIntensity:.55}));second.position.set(-63,2.7,-31);g.add(second);g.userData.secondGate=second;
- for(const x of [-82,-63,-44])for(const z of [-20,0,20])zhGigaRoomTiles.push(zhGigaTile(g,x,z,zhGigaRoomTiles.length));
+ for(const z of [-12,12])for(const x of [-82,-63,-44])zhGigaRoomTiles.push(zhGigaTile(g,x,z,zhGigaRoomTiles.length,7.2));
  const ring=new T.Mesh(new T.TorusGeometry(1.7,.08,12,64),new T.MeshStandardMaterial({color:0xd6ae5b,emissive:0x72531c,emissiveIntensity:.6,metalness:.65,roughness:.3}));ring.rotation.x=Math.PI/2;ring.position.set(-63,.17,0);g.add(ring);
  zhGigaRoomWalls=[{x0:-89,x1:-68,z0:-31.4,z1:-30.6,y0:0,y1:7},{x0:-58,x1:-37,z0:-31.4,z1:-30.6,y0:0,y1:7},{x0:-37.8,x1:-37,z0:-31,z1:-7,y0:0,y1:7},{x0:-37.8,x1:-37,z0:7,z1:31,y0:0,y1:7},{x0:-89,x1:-88,z0:-31,z1:31,y0:0,y1:7},{x0:-89,x1:-37,z0:30.2,z1:31,y0:0,y1:7}];
  g.visible=false;scene.add(g);
@@ -2283,7 +2282,7 @@ function zhGigaSyncRoomWalls(){
 let zhGigaRoomGateWalls=[];
 function zhGigaMakeCenterBoard(){
  if(zhGigaCenterPads.length)return;
- for(const x of [-7,0,7])for(const z of [-7,0,7])zhGigaCenterPads.push(zhGigaTile(scene,x,z,zhGigaCenterPads.length,3.7));
+ for(const z of [-5,5])for(const x of [-7,0,7])zhGigaCenterPads.push(zhGigaTile(scene,x,z,zhGigaCenterPads.length,3.7));
 }
 function zhGigaSetupQuest(){
  zhGigaMakeRoom();zhGigaMakeUpperRoom();zhGigaMakeCenterBoard();if(zhGigaQuest.moai)for(const old of zhGigaQuest.moai){if(old.mesh)scene.remove(old.mesh);if(old.tag)scene.remove(old.tag)}zhGigaQuest={phase:'hunt',moai:[],activated:0,sequence:[],previewIndex:0,previewClock:0,progress:0,lastTile:-1,inside:false,doorOpen:false,complete:false};

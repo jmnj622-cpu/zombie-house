@@ -454,7 +454,7 @@ const FIREBASE_CONFIG = {
 const T=THREE,$=i=>document.getElementById(i),app=$('app'),touch='ontouchstart' in window;
 // V123: keep the fullscreen control outside the clipped HUD container.
 app.appendChild($('fs'));
-let adaptivePerformance=false,showPerfHud=true,renderScale=1,adaptiveSlow=0,adaptiveFast=0;
+let adaptivePerformance=true,showPerfHud=true,renderScale=touch?.9:1,adaptiveSlow=0,adaptiveFast=0;
 try{const ap=localStorage.getItem('zh_perf_adaptive');if(ap!==null)adaptivePerformance=ap==='1';const sf=localStorage.getItem('zh_show_fps');if(sf!==null)showPerfHud=sf==='1'}catch(e){}
 const WP={knife:{n:'سكينة',mag:1,cd:.35,d:10,p:1,sp:0,rl:0,rg:2.4,melee:1},hammer:{n:'مطرقة التدمير',mag:1,cd:.42,d:500,p:1,sp:0,rl:0,rg:2.8,melee:1},chessShot:{n:'ذا روك',mag:2,cd:2.0,d:9999,p:1,sp:0,rl:0,rg:60,pierce:1},pistol:{n:'مسدس',c:200,mag:12,cd:.28,d:1,p:1,sp:.01,rl:1.1,rg:30},
  smg:{n:'SMG',c:200,mag:30,cd:.09,d:1,p:1,sp:.07,rl:1.5,rg:24},
@@ -536,7 +536,7 @@ attachRendererRecovery(R);
 let graphicsQuality=2,qualityLights=[],ultraSurfaceMaps=null;
 try{graphicsQuality=Math.max(0,Math.min(6,parseInt(localStorage.getItem('zh_graphics_quality')||'2',10)||0))}catch(e){}
 let rot=false,GW=1,GH=1;
-function renderPixelRatio(){return Math.max(.68,Math.min((devicePixelRatio||1)*renderScale,touch?1.15:1.65))}
+function renderPixelRatio(){return Math.max(.55,Math.min((devicePixelRatio||1)*renderScale,touch?.9:1.65))}
 function applyRenderScale(){try{if(!R||window._zhContextLost)return;R.setPixelRatio(renderPixelRatio());R.setSize(GW,GH,false)}catch(e){console.warn('Adaptive render scale update failed',e)}}
 function layout(){const vw=document.documentElement.clientWidth||innerWidth,vh=document.documentElement.clientHeight||innerHeight;rot=touch&&vh>vw;GW=rot?vh:vw;GH=rot?vw:vh;app.classList.toggle('ui-compact',GW<760||GH<390);app.classList.toggle('ui-wide',GW>=1000&&GH>=520);document.documentElement.style.setProperty('--zh-vh',(window.visualViewport?.height||vh)+'px');
  app.style.width=GW+'px';app.style.height=GH+'px';app.style.transformOrigin='0 0';app.style.transform=rot?`translate(${vw}px,0) rotate(90deg)`:'none';
@@ -2049,7 +2049,7 @@ function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed)
   o.t+=dt*8;o.fl=Math.max(0,o.fl-dt);if(o.fireAnim>0)o.fireAnim=Math.max(0,o.fireAnim-dt);const s=(o.ty==='b'?1.8:1)*(1+(o.fl>0?.15:0)),w=WN[o.wi];let vy=0;
   if(o.st===1){const u=w.dx*(o.x-w.x)+w.dz*(o.z-w.z);vy=Math.max(0,1.15*(1-(u/1.6)**2))}
   o.y+=(gy(o.x,o.z)-o.y)*Math.min(1,dt*12);o.m.position.set(o.x,o.y+vy+(o.st===2?Math.abs(Math.sin(o.t))*.06:0),o.z);if(Math.hypot(o.x-me.x,o.z-me.z)<34||((window._zhVisualTick=(window._zhVisualTick||0)+1)%4===0))updateZombieHpTag(o);o.m.rotation.y=Math.atan2(o.fx,o.fz);o.m.scale.set(s,s,s);
-  // الزومبي البعيد يظل يتحرك ويُحاكى، لكن نوقف تحريك الأطراف التفصيلي لتخفيف حمل الغرف البعيدة.  if(Math.hypot(o.x-me.x,o.z-me.z)<48){const u2=o.m.userData;if(u2.sh)u2.sh.visible=!!o.defl;if(u2.legs)u2.legs.forEach((l,i)=>{l.rotation.x=Math.sin(o.t+(i%2?Math.PI:0))*.9*(vy>0?.18:1)});if(u2.arms){const f=o.fireAnim>0?Math.sin((1-o.fireAnim/.42)*Math.PI):0,walking=o.st===2&&o.ty!=='p'&&o.fireAnim<=0;u2.arms.forEach((a,i)=>{const swing=walking?Math.sin(o.t*.62+(i?Math.PI:0))*.32:0;a.rotation.x=-1.42+swing-f*.92;a.rotation.z=(i===0?-.12:.12)+swing*(i===0?-.35:.35)+f*(i===0?-.45:.45)})}}}
+  // الزومبي البعيد يظل يتحرك ويُحاكى، لكن نوقف تحريك الأطراف التفصيلي لتخفيف حمل الغرف البعيدة.  if(Math.hypot(o.x-me.x,o.z-me.z)<48){const u2=o.m.userData,walking=o.st===2&&o.ty!=='p'&&o.fireAnim<=0;if(u2.sh)u2.sh.visible=!!o.defl;if(u2.legs)u2.legs.forEach((l,i)=>{const phase=o.t+(i%2?Math.PI:0);l.rotation.x=walking?Math.sin(phase)*.72:Math.sin(phase)*.08;l.rotation.z=walking?Math.sin(phase)*.035:0});if(u2.arms){const f=o.fireAnim>0?Math.sin((1-o.fireAnim/.42)*Math.PI):0;u2.arms.forEach((a,i)=>{const swing=walking?Math.sin(o.t+(i?Math.PI:0))*.42:0;a.rotation.x=-1.32+swing-f*.92;a.rotation.z=(i===0?-.12:.12)+swing*(i===0?-.35:.35)+f*(i===0?-.45:.45)})}if(walking)o.m.position.y+=Math.abs(Math.sin(o.t*1.5))*.035;}}
  pres-=dt;if(room&&pres<=0){pres=.18;room.presence({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),a:+me.a.toFixed(2),hp:Math.round(me.hp),downed:me.downed?1:0,downAt:me.downed?(me.downAt||Date.now()):0,w:me.wk,u:me.up[me.wk]?1:0,ch:me.char,r:me.rk>.5?1:0,pr:zhParryActive()?1:0,sf:zhStatueFlip?Math.sin(Math.min(1,(performance.now()-zhStatueFlip.start)/zhStatueFlip.duration)*Math.PI*2)*Math.PI*2:0,n:name})}
  const oth=others(),live=new Set();
  if(room&&!me.dead&&!me.downed){let helping=null;for(const p of oth){const pr=p.presence||{};if(!pr.downed)continue;const d=Math.hypot(me.x-pr.x,me.z-pr.z);if(d<=2.2){helping=p;break}}if(helping){const key=helping.peer;reviveProgress[key]=(reviveProgress[key]||0)+dt;const remain=Math.max(0,3-reviveProgress[key]);note('🩹 إنقاذ '+(helping.name||'زميلك')+' — '+remain.toFixed(1)+' ث',.25);if(reviveProgress[key]>=3){room.emit('revive',{target:key});delete reviveProgress[key];note('💚 أرسلت طلب إنعاش لزميلك',1.5)}}else reviveProgress={};}
@@ -2515,7 +2515,7 @@ renderCharacterMenu();
 
 
 let zhSimAccumulator=0;
-function loop(){requestAnimationFrame(loop);zombiePathBudget=1;if(!Number.isFinite(me.mo)||me.mo<0)me.mo=0;const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;fpsFrames++;if(now-fpsStamp>=1000){const fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;$('perfHud').dataset.fps=String(fps);if(playing)updatePerfLabel();
+function loop(){requestAnimationFrame(loop);zombiePathBudget=1;if(!Number.isFinite(me.mo)||me.mo<0)me.mo=0;const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;fpsFrames++;if(now-fpsStamp>=1000){const fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;$('perfHud').dataset.fps=String(fps);if(adaptivePerformance&&touch){if(fps<24){adaptiveSlow++;adaptiveFast=0}else if(fps>36){adaptiveFast++;adaptiveSlow=0}else{adaptiveSlow=0;adaptiveFast=0}if(adaptiveSlow>=2&&renderScale>.55){renderScale=Math.max(.55,renderScale-.08);applyRenderScale();adaptiveSlow=0;if(renderScale<=.63&&R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false}}else if(adaptiveFast>=5&&renderScale<.9){renderScale=Math.min(.9,renderScale+.05);applyRenderScale();adaptiveFast=0;if(renderScale>=.85&&graphicsQuality>=3)applyGraphicsQuality(graphicsQuality)}}if(playing)updatePerfLabel();
  if(room){pingToken++;pingSentAt=performance.now();room.emit('ping',{id:pingToken});}}if(playing&&!menuOn){updateRockShots(dt);updateMinigun(dt);updateBossWarningVisuals(dt);updateAbdul(dt);}
  if(playing&&!menuOn&&!(RL.open&&!room)&&!window._zhStepFault){
   const simScale=room?1:Math.max(1,Math.min(5,gs)),fixedStep=1/60;

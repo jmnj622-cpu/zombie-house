@@ -360,7 +360,51 @@ button:active{transform:translateY(1px) scale(.985)}
 @media(hover:none){button:hover{filter:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-</style></head><body><div id="characterPicker">
+</style><!-- ZH_BOOT_DIAGNOSTICS_V1 -->
+<style>
+#zhBootError{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,12,.97);color:#f4f6f8;font-family:system-ui,sans-serif;direction:rtl;touch-action:pan-y;overflow:auto}
+#zhBootError .zhBootCard{width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid #d6a84b;border-radius:16px;background:#111923;box-shadow:0 12px 50px #000b}
+#zhBootError h2{margin:0 0 10px;color:#ffd477;font-size:22px}
+#zhBootError p{line-height:1.8;margin:8px 0}
+#zhBootError pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;padding:12px;border-radius:9px;background:#05090e;color:#ffcfaa;font:12px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+#zhBootError button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:9px;background:#c99536;color:#101010;font-weight:800;font-size:16px}
+</style>
+<script>
+(function(){
+ 'use strict';
+ var shown=false, errors=[], timer=0;
+ function show(reason){
+  if(shown)return;shown=true;
+  try{
+   var panel=document.getElementById('zhBootError');
+   if(!panel){
+    panel=document.createElement('div');panel.id='zhBootError';
+    panel.innerHTML='<div class="zhBootCard"><h2>تعذر تشغيل Zombie House</h2><p>تم إيقاف بدء اللعبة بسبب خطأ. تفاصيل الخطأ بالأسفل؛ ابعت صورة الشاشة دي للدعم عشان نحدد الجزء المتسبب بدل الشاشة الفاضية.</p><pre id="zhBootErrorDetails"></pre><button id="zhBootReload" type="button">إعادة تحميل اللعبة</button></div>';
+    (document.body||document.documentElement).appendChild(panel);
+    document.getElementById('zhBootReload').addEventListener('click',function(){location.reload()});
+   }
+   document.getElementById('zhBootErrorDetails').textContent=(reason||errors.join('\n')||'لم تكتمل تهيئة اللعبة خلال 15 ثانية.')+'\n\nBrowser: '+navigator.userAgent+'\nWebGL: '+(function(){try{var c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl')||c.getContext('experimental-webgl'))?'available':'unavailable'}catch(e){return 'error: '+e.message}})();
+   panel.style.display='flex';
+  }catch(e){try{alert('Zombie House startup error: '+reason)}catch(_){}}
+ }
+ window.addEventListener('error',function(e){
+  var msg=e.message||'Resource or script loading error';
+  if(e.filename)msg+='\n'+e.filename+':'+(e.lineno||0)+':'+(e.colno||0);
+  if(e.target&&e.target!==window)msg+='\nFailed resource: '+(e.target.src||e.target.href||e.target.tagName);
+  errors.push(msg);show(msg);
+ },true);
+ window.addEventListener('unhandledrejection',function(e){
+  var v=e.reason, msg='Unhandled Promise rejection: '+(v&&(v.stack||v.message)||String(v));
+  errors.push(msg);show(msg);
+ });
+ timer=setTimeout(function(){
+  if(!window.__ZH_BOOT_OK)show('Startup timeout: main game script did not finish initialization.\nCaptured errors:\n'+(errors.join('\n---\n')||'No JavaScript error was captured.'));
+ },15000);
+ window.addEventListener('zh-game-booted',function(){clearTimeout(timer)});
+})();
+</script>
+<!-- /ZH_BOOT_DIAGNOSTICS_V1 -->
+</head><body><div id="characterPicker">
  <div id="pickerTop"><h2>اختار شخصيتك</h2><div id="pickerWallet" class="charWallet">⭐ نقاط الشخصيات: <b id="pickerPoints">0</b></div></div>
  <div id="pickerLayout"><div id="pickerPreview"></div><div id="pickerStats"><strong id="pickerName">الشخصية العادية</strong><div id="pickerDescription">شخصية متوازنة بدون مزايا أو عيوب.</div><div id="pickerStatLines"></div></div></div>
  <div id="pickerLists"></div>
@@ -2491,5 +2535,5 @@ function loop(){requestAnimationFrame(loop);zombiePathBudget=1;if(!Number.isFini
 if($('graphicsSettingsBtn'))$('graphicsSettingsBtn').onclick=()=>{$('graphicsPanel').style.display='flex';$('graphicsPanel').setAttribute('aria-hidden','false');renderQualityChoices()};$('closeGraphics').onclick=()=>{$('graphicsPanel').style.display='none';$('graphicsPanel').setAttribute('aria-hidden','true');if(playing){$('gameSettingsPanel').style.display='block';menuOn=true;resumeGameRender()}};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.mapCard,.charBtn');if(b){b.style.transform='scale(.96)';b.style.filter='brightness(1.25)'}},{passive:true});document.addEventListener('pointerup',()=>document.querySelectorAll('button,.mapCard,.charBtn').forEach(b=>{b.style.transform='';b.style.filter=''}),{passive:true});document.addEventListener('pointercancel',()=>document.querySelectorAll('button,.mapCard,.charBtn').forEach(b=>{b.style.transform='';b.style.filter=''}),{passive:true});
 // V124: collect player bug reports and export them as a text file.
-showMenu('');loop();
+showMenu('');loop();window.__ZH_BOOT_OK=true;window.dispatchEvent(new Event('zh-game-booted'));
 </script></body></html>

@@ -2051,7 +2051,7 @@ function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed)
   o.t+=dt*8;o.fl=Math.max(0,o.fl-dt);if(o.fireAnim>0)o.fireAnim=Math.max(0,o.fireAnim-dt);else o.spitPose=0;const s=(o.ty==='b'?1.8:1)*(1+(o.fl>0?.15:0)),w=WN[o.wi];let vy=0;
   if(o.st===1){const u=w.dx*(o.x-w.x)+w.dz*(o.z-w.z);vy=Math.max(0,1.15*(1-(u/1.6)**2))}
   o.y+=(gy(o.x,o.z)-o.y)*Math.min(1,dt*12);o.m.position.set(o.x,o.y+vy+(o.st===2?Math.abs(Math.sin(o.t))*.06:0),o.z);if(Math.hypot(o.x-me.x,o.z-me.z)<34||((window._zhVisualTick=(window._zhVisualTick||0)+1)%4===0))updateZombieHpTag(o);o.m.rotation.y=Math.atan2(o.fx,o.fz);o.m.scale.set(s,s,s);
-  if(Math.hypot(o.x-me.x,o.z-me.z)<70){const u2=o.m.userData,walking=o.st===2&&o.ty!=='p',phase=o.t*1.85;if(u2.sh)u2.sh.visible=!!o.defl;if(u2.legs)u2.legs.forEach((l,i)=>{const swing=walking?Math.sin(phase+(i?Math.PI:0))*.95:0;l.rotation.x=swing;l.rotation.z=walking?Math.sin(phase+(i?Math.PI:0))*.08:0});if(u2.arms){const f=o.fireAnim>0?Math.sin((1-o.fireAnim/.85)*Math.PI):0,spitter=o.spitPose&&f>0;u2.arms.forEach((a,i)=>{const swing=walking?Math.sin(phase+(i?Math.PI:0))*.58:0;if(spitter){a.rotation.x=i===0?-2.25+f*.55:-.9-f*.18;a.rotation.z=i===0?-.68+f*.18:.12}else{a.rotation.x=-1.32+swing-f*.34;a.rotation.z=(i===0?-.12:.12)+swing*(i===0?-.35:.35)}})}const spitterLean=o.spitPose&&o.fireAnim>0?Math.sin((1-o.fireAnim/.85)*Math.PI):0;o.m.rotation.x=-.18*spitterLean;}
+  
  pres-=dt;if(room&&pres<=0){pres=.18;room.presence({x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.y.toFixed(2),a:+me.a.toFixed(2),hp:Math.round(me.hp),downed:me.downed?1:0,downAt:me.downed?(me.downAt||Date.now()):0,w:me.wk,u:me.up[me.wk]?1:0,ch:me.char,r:me.rk>.5?1:0,pr:zhParryActive()?1:0,sf:zhStatueFlip?Math.sin(Math.min(1,(performance.now()-zhStatueFlip.start)/zhStatueFlip.duration)*Math.PI*2)*Math.PI*2:0,n:name})}
  const oth=others(),live=new Set();
  if(room&&!me.dead&&!me.downed){let helping=null;for(const p of oth){const pr=p.presence||{};if(!pr.downed)continue;const d=Math.hypot(me.x-pr.x,me.z-pr.z);if(d<=2.2){helping=p;break}}if(helping){const key=helping.peer;reviveProgress[key]=(reviveProgress[key]||0)+dt;const remain=Math.max(0,3-reviveProgress[key]);note('🩹 إنقاذ '+(helping.name||'زميلك')+' — '+remain.toFixed(1)+' ث',.25);if(reviveProgress[key]>=3){room.emit('revive',{target:key});delete reviveProgress[key];note('💚 أرسلت طلب إنعاش لزميلك',1.5)}}else reviveProgress={};}
@@ -2516,6 +2516,18 @@ zhGigaMakeRoom();zhGigaMakeUpperRoom();zhGigaMakeCenterBoard();zhGigaPuzzleRoom.
 renderCharacterMenu();
 
 
+function updateZombieRenderAnimations(){
+ const px=me.x,pz=me.z;
+ for(const o of Z.values()){
+  const dx=o.x-px,dz=o.z-pz;
+  if(dx*dx+dz*dz>1156)continue;
+  const u=o.m.userData,walking=o.st===2&&o.ty!=='p',phase=o.t*1.85;
+  if(u.sh)u.sh.visible=!!o.defl;
+  if(u.legs)for(let i=0;i<u.legs.length;i++){const l=u.legs[i],swing=walking?Math.sin(phase+(i?Math.PI:0))*.95:0;l.rotation.x=swing;l.rotation.z=walking?Math.sin(phase+(i?Math.PI:0))*.08:0}
+  if(u.arms){const f=o.fireAnim>0?Math.sin((1-o.fireAnim/.85)*Math.PI):0,spitter=o.spitPose&&f>0;for(let i=0;i<u.arms.length;i++){const a=u.arms[i],swing=walking?Math.sin(phase+(i?Math.PI:0))*.58:0;if(spitter){a.rotation.x=i===0?-2.25+f*.55:-.9-f*.18;a.rotation.z=i===0?-.68+f*.18:.12}else{a.rotation.x=-1.32+swing-f*.34;a.rotation.z=(i===0?-.12:.12)+swing*(i===0?-.35:.35)}}}
+  o.m.rotation.x=o.spitPose&&o.fireAnim>0?-.18*Math.sin((1-o.fireAnim/.85)*Math.PI):0;
+ }
+}
 let zhSimAccumulator=0;
 function loop(){requestAnimationFrame(loop);zombiePathBudget=1;if(!Number.isFinite(me.mo)||me.mo<0)me.mo=0;const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;fpsFrames++;if(now-fpsStamp>=1000){const fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;$('perfHud').dataset.fps=String(fps);if(adaptivePerformance&&touch){if(fps<24){adaptiveSlow++;adaptiveFast=0}else if(fps>36){adaptiveFast++;adaptiveSlow=0}else{adaptiveSlow=0;adaptiveFast=0}if(adaptiveSlow>=2&&renderScale>.55){renderScale=Math.max(.55,renderScale-.08);applyRenderScale();adaptiveSlow=0;if(renderScale<=.63&&R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false}}else if(adaptiveFast>=5&&renderScale<.9){renderScale=Math.min(.9,renderScale+.05);applyRenderScale();adaptiveFast=0;if(renderScale>=.85&&graphicsQuality>=3)applyGraphicsQuality(graphicsQuality)}}if(playing)updatePerfLabel();
  if(room){pingToken++;pingSentAt=performance.now();room.emit('ping',{id:pingToken});}}if(playing&&!menuOn){updateRockShots(dt);updateMinigun(dt);updateBossWarningVisuals(dt);updateAbdul(dt);}
@@ -2535,7 +2547,7 @@ function loop(){requestAnimationFrame(loop);zombiePathBudget=1;if(!Number.isFini
   else{cam.up.set(0,1,0);const reverse=!camAuto&&camPreset===3;cam.position.set(camx,me.y+camLift,camz+(reverse?-Math.abs(camForward):camForward));cam.lookAt(camx,me.y+(camAuto?(customFlatMap?1.1:(nearWall?1.65:0.55)):camTiltManual),camz+(reverse?2.2:-(nearWall?2.2:2)))}
  if(meMesh)meMesh.visible=!firstPerson;
  const shouldRender=playing&&!menuOn?(!potatoMode||now-potatoLastRender>=1000/30):now-lastIdleRender>=220;
- if(shouldRender){lastIdleRender=now;if(potatoMode&&playing&&!menuOn)potatoLastRender=now;updateShopCulling();try{R.render(scene,cam)}catch(renderErr){window._zhRenderFault=String(renderErr&&renderErr.stack||renderErr);console.warn('Frame render recovered',renderErr);try{R.shadowMap.enabled=false;sun.castShadow=false;R.setClearColor(0x0e1014,1);R.render(scene,cam)}catch(renderErr2){console.error('Renderer frame failed',renderErr2)}}}}
+ if(shouldRender){lastIdleRender=now;if(playing&&!menuOn)updateZombieRenderAnimations();if(potatoMode&&playing&&!menuOn)potatoLastRender=now;updateShopCulling();try{R.render(scene,cam)}catch(renderErr){window._zhRenderFault=String(renderErr&&renderErr.stack||renderErr);console.warn('Frame render recovered',renderErr);try{R.shadowMap.enabled=false;sun.castShadow=false;R.setClearColor(0x0e1014,1);R.render(scene,cam)}catch(renderErr2){console.error('Renderer frame failed',renderErr2)}}}}
 if($('graphicsSettingsBtn'))$('graphicsSettingsBtn').onclick=()=>{$('graphicsPanel').style.display='flex';$('graphicsPanel').setAttribute('aria-hidden','false');renderQualityChoices()};$('closeGraphics').onclick=()=>{$('graphicsPanel').style.display='none';$('graphicsPanel').setAttribute('aria-hidden','true');if(playing){$('gameSettingsPanel').style.display='block';menuOn=true;resumeGameRender()}};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.mapCard,.charBtn');if(b){b.style.transform='scale(.96)';b.style.filter='brightness(1.25)'}},{passive:true});document.addEventListener('pointerup',()=>document.querySelectorAll('button,.mapCard,.charBtn').forEach(b=>{b.style.transform='';b.style.filter=''}),{passive:true});document.addEventListener('pointercancel',()=>document.querySelectorAll('button,.mapCard,.charBtn').forEach(b=>{b.style.transform='';b.style.filter=''}),{passive:true});
 // V124: collect player bug reports and export them as a text file.

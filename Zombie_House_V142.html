@@ -2436,7 +2436,7 @@ function zhGigaBossModel(){
 function zhGigaMakeBoss(){
  const o=mkZ('zh-giga-chad-boss',zhGigaArenaCenter.x,zhGigaArenaCenter.z,0,'b');o.bossIndex=6;o.bossName='ملك الأورا';o.dormant=true;o.st=2;o.hp=500000;o.maxHp=500000;o.sp=0;o.defl=0;
  if(o.m)scene.remove(o.m);o.m=zhGigaBossModel();o.m.userData.zhGigaBoss=1;o.m.userData.bossLook=6;o.m.scale.setScalar(1.72);o.m.position.set(o.x,0,o.z);
- const crown=new T.Group(),gold=new T.MeshStandardMaterial({color:0xd0aa5b,metalness:.8,roughness:.22});for(let i=0;i<7;i++){const a=i*Math.PI*2/7,h=new T.Mesh(new T.ConeGeometry(.22,.8,8),gold);h.position.set(Math.sin(a)*.5,2.42,Math.cos(a)*.2);h.rotation.z=-Math.sin(a)*.45;crown.add(h)}o.m.add(crown);scene.add(o.m);return o;
+ const crown=new T.Group(),gold=new T.MeshStandardMaterial({color:0xd0aa5b,metalness:.8,roughness:.22});for(let i=0;i<7;i++){const a=i*Math.PI*2/7,h=new T.Mesh(new T.ConeGeometry(.22,.8,8),gold);h.position.set(Math.sin(a)*.5,3.02,Math.cos(a)*.2);h.rotation.z=-Math.sin(a)*.45;crown.add(h)}o.m.add(crown);scene.add(o.m);return o;
 }
 function zhGigaStartFight(){
  zhGigaCloseConfirm();if(room){note('المهمة السرية لملك الأورا متاحة حاليًا في اللعب الفردي فقط؛ تجنبنا تشغيلها جماعيًا قبل مزامنة الزعيم',5);return}

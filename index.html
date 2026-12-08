@@ -2163,8 +2163,8 @@ function updateAbdul(dt){
  abdulModel.position.y=me.y+Math.abs(Math.sin(abdulAnimT))*.045*walkSpeed;
  if(target&&abdulAttackT<=0&&best<18){
   abdulAttackT=.72;
-  const w=WP[me.wk]||WP.pistol,upgrade=me.up[me.wk]?2:1;
-  const dmg=Math.max(8,(w.d||10)*upgrade*damageBoost()*(1+RL.pb.dmg)*characterStats().damage*.42);
+  const abdulWeapon=WP[me.wk]||WP.pistol,upgrade=me.up[me.wk]?2:1;
+  const dmg=Math.max(8,(abdulWeapon.d||10)*upgrade*damageBoost()*(1+RL.pb.dmg)*characterStats().damage*.42);
   tracer(abdulModel.position.x,abdulModel.position.z,target.x,target.z,0x55e7ba,me.y+.9);
   hurt(target,dmg,0,1);
  }
@@ -2191,7 +2191,7 @@ function zhGigaMakeTexture(){
  const c=document.createElement('canvas');c.width=4096;c.height=4096;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,4096,4096);g.addColorStop(0,'#d2b19a');g.addColorStop(.48,'#a77f69');g.addColorStop(1,'#e0c1a7');x.fillStyle=g;x.fillRect(0,0,4096,4096);
  const noise=document.createElement('canvas');noise.width=noise.height=512;const n=noise.getContext('2d');
- for(let i=0;i<18000;i++){const a=Math.random()*.16+.02;n.fillStyle=`rgba(${Math.random()<.5?'64,43,35':'255,235,215'},${a})`;const w=Math.random()*2.2+.3;n.fillRect(Math.random()*512,Math.random()*512,w,w)}
+ for(let i=0;i<18000;i++){const a=Math.random()*.16+.02;n.fillStyle=`rgba(${Math.random()<.5?'64,43,35':'255,235,215'},${a})`;const noiseSize=Math.random()*2.2+.3;n.fillRect(Math.random()*512,Math.random()*512,noiseSize,noiseSize)}
  const pat=x.createPattern(noise,'repeat');x.globalAlpha=.42;x.fillStyle=pat;x.fillRect(0,0,4096,4096);x.globalAlpha=1;
  for(let i=0;i<1250;i++){const yy=Math.random()*4096;x.strokeStyle=`rgba(72,47,39,${Math.random()*.055})`;x.lineWidth=Math.random()*1.4+.25;x.beginPath();x.moveTo(Math.random()*4096,yy);x.lineTo(Math.random()*4096,yy+Math.random()*16);x.stroke()}
  const t=new T.CanvasTexture(c);if(T.sRGBEncoding!==undefined)t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;zhGigaSkinTexture=t;zhGigaTextureSize=4096;return t;

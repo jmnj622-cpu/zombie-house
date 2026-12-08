@@ -907,6 +907,7 @@ const PK=[{k:'rel',n:'سرعة التعبئة',x:-10.35,z:-4,ry:1.5708,c:0xb0303
  {k:'killHeal',n:'امتصاص الحياة: +5 صحة لكل قتلة',x:5,z:76,ry:-1.5708,c:0x35b89a,r:17,y:-4,cost:1000},
  {k:'speedOnHit',n:'غضب النجاة: سرعة بعد تلقي ضربة',x:0,z:79,ry:0,c:0x45a85a,r:17,y:-4,cost:1000}];
 let perkStock={},perkBuyers={};
+let room=null;
 function perkPlayerCount(){return room?Math.max(1,Math.min(4,room.peers().length)):1}
 function updatePerkDisplay(p){if(!p)return;const left=perkStock[p.k]===undefined?perkPlayerCount():perkStock[p.k];const gone=left<=0;if(p.mesh){p.mesh.userData=p.mesh.userData||{};p.mesh.userData.perkOutOfStock=gone;p.mesh.visible=!gone}if(p.label){p.label.userData=p.label.userData||{};p.label.userData.perkOutOfStock=gone;p.label.visible=!gone;if(left>0){const c=p.label.material&&p.label.material.map&&p.label.material.map.image;if(c&&c.getContext){const x=c.getContext('2d');x.clearRect(0,0,256,96);x.fillStyle='#000d';x.fillRect(0,0,256,96);x.fillStyle='#ffd166';x.font='bold 27px system-ui';x.textAlign='center';x.fillText(p.n,128,34);x.fillStyle='#fff';x.font='bold 25px system-ui';x.fillText('$'+(p.cost||1000)+' | متبقي '+left,128,72);p.label.material.map.needsUpdate=true}}}}
 function resetPerkStock(){perkStock={};perkBuyers={};const count=perkPlayerCount();for(const p of PK){perkStock[p.k]=count;perkBuyers[p.k]={};updatePerkDisplay(p)}}
@@ -1219,7 +1220,7 @@ const Z=new Map(),PM=new Map(),keys={},mouse=new T.Vector2(),tch={},tracers=[],b
 // V138: keep the basement stair entrance permanently open in the main game.
 setDoor(5,1);
 let zCollideT=0,zombieScreenCheckT=0;
-let RD={r:1,left:9,st:'run',t:0,ev:0},kills=0,fire=false,room=null,spawnT=2,zid=0,bcast=0,pres=0,aimD={x:0,z:1},t0=performance.now(),noteT=0,noteTx='',autoOn=touch,desktopAimAssist=(!touch),camAuto=1,camLiftManual=18,camDistManual=13,camTiltManual=1.5,camPreset=1,firstPerson=false,autoKnife=false,autoKnifeWait=0,autoKnifeRestore=null,playing=false,menuOn=true,over=0,best=0,camx=0,camz=0,lastR=1,gT=2,hT=0,gs=1;
+let RD={r:1,left:9,st:'run',t:0,ev:0},kills=0,fire=false,spawnT=2,zid=0,bcast=0,pres=0,aimD={x:0,z:1},t0=performance.now(),noteT=0,noteTx='',autoOn=touch,desktopAimAssist=(!touch),camAuto=1,camLiftManual=18,camDistManual=13,camTiltManual=1.5,camPreset=1,firstPerson=false,autoKnife=false,autoKnifeWait=0,autoKnifeRestore=null,playing=false,menuOn=true,over=0,best=0,camx=0,camz=0,lastR=1,gT=2,hT=0,gs=1;
 try{best=+localStorage.getItem('zy_best')||0}catch(e){}
 const uid=Math.random().toString(36).slice(2,10);const randomPlayerName=()=>['Wolf','Rock','Nova','Ghost','Fox','Raven','Luna','Bolt'][Math.floor(Math.random()*8)]+String(10+Math.floor(Math.random()*90));let name=randomPlayerName(),msg=$('msg');let reviveProgress={};
 let roomCode='',stateSeq=0,roomStarted=false,pingMs=null,pingToken=0,pingSentAt=0;

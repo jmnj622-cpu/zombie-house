@@ -2330,9 +2330,112 @@ function zhGigaCreateArena(){
  g.visible=false;scene.add(g);
 }
 function zhGigaArenaToggle(on){zhGigaCreateArena();zhGigaBossArena.visible=!!on;for(const w of zhGigaArenaWalls){const i=WALLS.indexOf(w);if(i>=0)WALLS.splice(i,1)}if(on)WALLS.push(...zhGigaArenaWalls)}
+
+/* V143: standalone procedural Giga Chad boss model. No external assets. */
+function zhGigaBossPart(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
+ const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);
+ mesh.castShadow=false;mesh.receiveShadow=false;parent.add(mesh);return mesh;
+}
+function zhGigaBossModel(){
+ const root=new T.Group();root.name='gigachad';
+ const skin=new T.MeshStandardMaterial({color:0xc99d82,roughness:.78,metalness:0});
+ const skinLight=new T.MeshStandardMaterial({color:0xdab39d,roughness:.74,metalness:0});
+ const skinShade=new T.MeshStandardMaterial({color:0x986f5e,roughness:.86,metalness:0});
+ const hair=new T.MeshStandardMaterial({color:0x17191c,roughness:.82,metalness:0});
+ const hairHi=new T.MeshStandardMaterial({color:0x292c30,roughness:.76,metalness:0});
+ const stubble=new T.MeshStandardMaterial({color:0x59443e,roughness:1,metalness:0});
+ const shorts=new T.MeshStandardMaterial({color:0x11151a,roughness:.92,metalness:0});
+ const eyeWhite=new T.MeshStandardMaterial({color:0xf0e9df,roughness:.5});
+ const iris=new T.MeshStandardMaterial({color:0x25201d,roughness:.38});
+ const mouth=new T.MeshStandardMaterial({color:0x382521,roughness:1});
+ const gold=new T.MeshStandardMaterial({color:0xc6a052,metalness:.55,roughness:.42});
+ const sph=(p,m,x,y,z,sx,sy,sz,w=40,h=28)=>zhGigaBossPart(p,new T.SphereGeometry(1,w,h),m,x,y,z,sx,sy,sz);
+ const cyl=(p,m,x,y,z,rt,rb,len,seg=24)=>zhGigaBossPart(p,new T.CylinderGeometry(rt,rb,len,seg),m,x,y,z);
+ // Lower body and legs.
+ sph(root,shorts,0,.91,0,.48,.34,.34,40,28);
+ zhGigaBossPart(root,new T.BoxGeometry(.83,.12,.56),shorts,0,.91,.02);
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new T.Group();leg.position.set(side*.235,.83,0);root.add(leg);legs.push(leg);
+  sph(leg,skin,0,-.24,0,.19,.43,.205);
+  sph(leg,skinLight,0,-.48,.035,.175,.22,.19);
+  sph(leg,skin,0,-.70,.055,.145,.16,.17);
+  sph(leg,shorts,0,.015,0,.215,.18,.22);
+  sph(leg,skin,0,-.82,.12,.17,.09,.29);
+ }
+ // Waist, tapered abdomen, and broad sculpted chest.
+ sph(root,skin,0,1.22,0,.43,.36,.29);
+ sph(root,skin,0,1.53,-.005,.57,.49,.31,48,32);
+ for(const side of [-1,1]){
+  sph(root,skinLight,side*.285,1.65,.19,.30,.235,.17,40,28);
+  sph(root,skin,side*.22,1.32,.235,.185,.115,.105);
+  sph(root,skinLight,side*.115,1.19,.265,.105,.105,.07);
+  sph(root,skin,side*.115,1.055,.255,.105,.095,.07);
+  sph(root,skinLight,side*.115,.925,.24,.10,.09,.065);
+ }
+ sph(root,skinShade,0,1.28,.276,.018,.34,.018,16,12);
+ // Massive trapezius and rounded shoulders.
+ sph(root,skin,0,1.91,-.015,.34,.29,.28,40,28);
+ const arms=[];
+ for(const side of [-1,1]){
+  sph(root,skin,side*.58,1.91,0,.34,.29,.30,40,28);
+  const arm=new T.Group();arm.position.set(side*.64,1.88,.015);root.add(arm);arms.push(arm);
+  sph(arm,skinLight,side*.025,-.245,.005,.245,.34,.245);
+  sph(arm,skin,side*.035,-.48,.025,.19,.18,.19);
+  sph(arm,skinLight,side*.045,-.70,.045,.17,.30,.17);
+  sph(arm,skin,side*.045,-.91,.075,.145,.17,.15);
+  sph(arm,skinLight,side*.045,-1.04,.10,.14,.13,.14);
+  for(let f=0;f<4;f++)sph(arm,skin,side*.045+(f-1.5)*.052,-1.12,.19,.035,.10,.045,20,14);
+ }
+ // Neck and oversized, wide-jawed head.
+ cyl(root,skin,0,2.08,-.005,.19,.22,.34,32);
+ sph(root,skin,0,2.48,.025,.39,.48,.34,48,36);
+ sph(root,skinLight,0,2.24,.19,.34,.23,.27,48,32);
+ sph(root,skin,0,2.33,.245,.35,.25,.20,48,32);
+ sph(root,skinShade,0,2.18,.245,.30,.075,.12,40,24);
+ // Cheekbones, broad jaw corners, chin and ears.
+ for(const side of [-1,1]){
+  sph(root,skinLight,side*.285,2.43,.14,.13,.18,.15,32,24);
+  sph(root,skin,side*.245,2.27,.14,.15,.15,.16,32,24);
+  sph(root,skinShade,side*.355,2.47,-.005,.065,.11,.08,24,16);
+  sph(root,skin,side*.405,2.48,.015,.065,.105,.075,24,16);
+ }
+ sph(root,skinLight,0,2.205,.29,.24,.12,.13,40,24);
+ // Nose bridge, tip, nostrils, brows, eyes and confident neutral expression.
+ sph(root,skinLight,0,2.49,.325,.075,.19,.095,28,20);
+ sph(root,skin,0,2.385,.365,.115,.085,.085,28,20);
+ for(const side of [-1,1]){
+  sph(root,skinShade,side*.07,2.36,.421,.035,.018,.018,16,12);
+  const brow=sph(root,hair,side*.145,2.565,.292,.135,.042,.055,28,18);brow.rotation.z=side*.12;
+  sph(root,eyeWhite,side*.145,2.505,.315,.085,.043,.035,28,18);
+  sph(root,iris,side*.145,2.503,.347,.025,.029,.012,20,14);
+ }
+ sph(root,mouth,0,2.285,.407,.105,.018,.012,24,14);
+ // Short swept-back hair: compact crown plus directional locks flowing behind.
+ sph(root,hair,0,2.79,-.035,.385,.19,.34,48,32);
+ sph(root,hairHi,0,2.84,-.19,.31,.13,.34,40,26);
+ for(let i=0;i<5;i++){
+  const lock=sph(root,i%2?hairHi:hair,(-2+i)*.105,2.84,-.19-i*.035,.105,.085,.31,28,18);
+  lock.rotation.x=-.18;lock.rotation.z=(i-2)*-.055;
+ }
+ sph(root,hair,0,2.68,.12,.36,.10,.24,40,24);
+ // Light, close-cropped stubble along jawline and chin.
+ sph(root,stubble,0,2.235,.315,.285,.075,.055,40,24);
+ for(const side of [-1,1])for(let i=0;i<5;i++){
+  sph(root,stubble,side*(.19+i*.025),2.30-i*.018,.275-i*.008,.018,.018,.012,12,8);
+ }
+ // Subtle waistband detail; no armor or external textures.
+ const belt=cyl(root,gold,0,1.015,0,.455,.455,.045,40);belt.rotation.x=Math.PI/2;
+ const buckle=zhGigaBossPart(root,new T.BoxGeometry(.12,.10,.035),gold,0,1.015,.31);
+ root.userData.arms=arms;root.userData.legs=legs;root.userData.gigachad=true;
+ root.userData.setTransform=(x,y,z,rotationY=0,scale=1)=>{root.position.set(x,y,z);root.rotation.set(0,rotationY,0);root.scale.setScalar(scale)};
+ root.userData.setTransform(0,0,0,0,1);
+ return root;
+}
+
 function zhGigaMakeBoss(){
  const o=mkZ('zh-giga-chad-boss',zhGigaArenaCenter.x,zhGigaArenaCenter.z,0,'b');o.bossIndex=6;o.bossName='ملك الأورا';o.dormant=true;o.st=2;o.hp=500000;o.maxHp=500000;o.sp=0;o.defl=0;
- if(o.m)scene.remove(o.m);o.m=human2(0x2d3033);styleAvatar(o.m,'normal',0x2d3033);zhGigaSetLook(o.m,true);o.m.userData.zhGigaBoss=1;o.m.scale.setScalar(2.65);o.m.position.set(o.x,0,o.z);o.m.userData.zhGigaAura.visible=true;
+ if(o.m)scene.remove(o.m);o.m=zhGigaBossModel();o.m.userData.zhGigaBoss=1;o.m.userData.bossLook=6;o.m.scale.setScalar(1.72);o.m.position.set(o.x,0,o.z);
  const crown=new T.Group(),gold=new T.MeshStandardMaterial({color:0xd0aa5b,metalness:.8,roughness:.22});for(let i=0;i<7;i++){const a=i*Math.PI*2/7,h=new T.Mesh(new T.ConeGeometry(.22,.8,8),gold);h.position.set(Math.sin(a)*.5,2.42,Math.cos(a)*.2);h.rotation.z=-Math.sin(a)*.45;crown.add(h)}o.m.add(crown);scene.add(o.m);return o;
 }
 function zhGigaStartFight(){

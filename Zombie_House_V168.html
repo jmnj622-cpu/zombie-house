@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head>
+<!-- V168: dedicated Giga arena workload isolation; preserve boss visual quality. -->
 <!-- V116: fitted rounded goggles and torso-hugging armor, corrected floating accessories -->
 <!-- V96: guard removed legacy settings buttons so startup initialization continues; based on V94 --><meta charset="utf-8">
 <script id="zh-ui-watchdog-v1">
@@ -63,7 +64,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zombie House V168 - Dedicated Boss Arena Runtime</title>
+<title>Zombie House V165 - Boss Arena Camera Fix</title>
 <!-- V106: boss telegraphs, Shadow Hunter overhaul, and cross-device Minigun auto-fire -->
 <!-- V101: dedicated perk room and five new perks -->
 <!-- V107: Added single Punishment enemy after fast clears beyond round 15; HP starts at 1 and doubles on each consecutive fast clear. V100: no-window rooms spawn at farthest safe interior point; retain V98 PC aim assist and upper-floor safeguards -->
@@ -1976,32 +1977,7 @@ $('rl').onclick=reload;$('kn').onclick=()=>{if(me.char==='mohamed'){if(me.own.in
 if(touch)$('bt').style.display='flex';$('camOpen').style.display='block';
 const plane=new T.Plane(new T.Vector3(0,1,0),0),rc=new T.Raycaster(),vv=new T.Vector3();
 function stick(id,o){const e=$(id);if(!o){e.style.display='none';return}let vx=o.x-o.x0,vy=o.y-o.y0;const l=Math.hypot(vx,vy);if(l>48){vx*=48/l;vy*=48/l}e.style.display='block';e.style.left=o.x0-48+'px';e.style.top=o.y0-48+'px';e.firstChild.style.transform=`translate(${vx}px,${vy}px)`}
-function zhGigaStep(dt){
- const f=zhGigaFight;if(!f||!f.active)return;dt=Math.min(.05,Math.max(0,dt));
- let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0),aimTouch=null,moveTouch=null,aiming=false;
- for(const o of Object.values(tch)){let vx=(o.x-o.x0)/48,vy=(o.y-o.y0)/48,l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l;l=1}if(o.s==='m'){mx=vx;mz=vy;moveTouch=o}else{aimTouch=o;if(l>.2){aimD.x=vx/l;aimD.z=vy/l;aiming=true}}}
- stick('sk_m',moveTouch);stick('sk_a',aimTouch);
- if(!camAuto&&camPreset===3){mx=-mx;mz=-mz;if(touch&&aimTouch&&aiming){aimD.x=-aimD.x;aimD.z=-aimD.z}}
- const inputLen=Math.hypot(mx,mz);if(inputLen>1){mx/=inputLen;mz/=inputLen}const moving=Math.hypot(mx,mz)>.1;if(moving){const l=Math.hypot(mx,mz);me.lmx=mx/l;me.lmz=mz/l}
- const dsh=me.dash>0,speed=dsh?(me.pk.dashLong?28:24)*characterStats().speed:7.5*characterStats().speed*(me.char==='sledge'?1.15:1),ux=dsh?me.ddx:mx,uz=dsh?me.ddz:mz;
- if(dsh)me.dash=Math.max(0,me.dash-dt);me.dcd=Math.max(0,(me.dcd||0)-dt);me.inv=Math.max(0,(me.inv||0)-dt);
- if(!me.dead){const nx=me.x+ux*speed*dt,nz=me.z+uz*speed*dt;if(!blocked(nx,me.z))me.x=nx;if(!blocked(me.x,nz))me.z=nz}
- if(!touch){rc.setFromCamera(mouse,cam);plane.constant=-me.y;if(rc.ray.intersectPlane(plane,vv)){const dx=vv.x-me.x,dz=vv.z-me.z,d=Math.hypot(dx,dz);if(d>.1)aimD={x:dx/d,z:dz/d}}}
- me.a=Math.atan2(aimD.x,aimD.z);me.idle+=dt;me.cd=Math.max(0,me.cd-dt);
- if(me.rel>0){me.rel=Math.max(0,me.rel-dt);if(me.rel<=0&&(inf(me.wk)||me.rs[me.wk]>0)){if(!inf(me.wk))me.rs[me.wk]--;me.am[me.wk]=magOf(me.wk)}}
- if(!me.dead&&fire&&me.cd<=0)shoot();me.y+=(gy(me.x,me.z)-me.y)*Math.min(1,dt*14);
- const run=moving&&!me.dead,mv=Math.atan2(mx,mz);me.rk=Math.max(0,Math.min(1,me.rk+(run?1:-1)*dt*6));me.fa+=wr((run?mv:me.a)-me.fa)*Math.min(1,dt*12);me.ph+=dt*(10+4*me.rk)*(run?Math.min(1,inputLen):0);
- if(meMesh){meMesh.visible=!me.dead;meMesh.position.set(me.x,me.y+Math.abs(Math.sin(me.ph))*.05*(run?1:0),me.z);meMesh.rotation.y=me.fa;meMesh.userData.sw=me.sw=Math.max(0,(me.sw||0)-dt);meMesh.userData.fireKick=Math.max(0,(meMesh.userData.fireKick||0)-dt);meMesh.rotation.order='YXZ';meMesh.rotation.x=me.dash>0?.9:0;pose(meMesh,me.ph,run?1:0,run?wr(mv-me.fa):0,me.rk);setGun(meMesh,me.wk,me.up[me.wk])}
- if(!me.dead){me.hit=(me.hit||0)+dt;if(me.hit>=10&&me.hp<hpMax()){me.healT=(me.healT||0)+dt;if(me.healT>=10){me.hp=Math.min(hpMax(),me.hp+50);me.healT=0;me.healedIdle=1}}}
- f.elapsed+=dt;f.goldTime-=dt;if(f.goldTime<=0){zhGigaSpawnGold();f.goldTime=60}
- for(const p of zhGigaProjectiles){p.life-=dt;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.rotation.x+=dt*3;p.m.rotation.y+=dt*4;if(Math.hypot(p.m.position.x-me.x,p.m.position.z-me.z)<1.25){zhGigaPlayerHit(22,0xff7733);sfx('hurt');p.life=0}}
- for(let i=zhGigaProjectiles.length-1;i>=0;i--)if(zhGigaProjectiles[i].life<=0){zhGigaCleanupEffect(zhGigaProjectiles[i].m);zhGigaProjectiles.splice(i,1)}
- zhGigaUpdateEffects(dt);zhGigaUpdateAttacks(dt);zhShieldUpdate();
- const boss=zhGigaBoss&&Z.get(zhGigaBoss.id);if(boss)$('bs').textContent='👑 ملك الأورا: '+Math.max(0,Math.ceil(boss.hp)).toLocaleString('en-US')+' / 500,000';
- $('hp').textContent='❤ '+Math.round(me.hp);$('am').textContent=me.rel>0?'تعبئة...':(WP[me.wk].melee?WP[me.wk].n:WP[me.wk].n+' '+me.am[me.wk]+'/'+magOf(me.wk));$('mo').textContent='💰 '+me.mo;
- if(!boss||me.dead)zhGigaEndFight(!!zhGigaWon);
-}
-function step(dt){if(zhGigaFight&&zhGigaFight.active){zhGigaStep(dt);return}const host=isHost();updateBossPerkLock(dt);if(room&&me.downed){const elapsed=(Date.now()-(me.downAt||Date.now()))/1000;if(elapsed>=30){me.downed=0;me.dead=1;me.hp=0;note('انتهى وقت الإنقاذ — هترجع الراوند الجاي',3)}else{const left=Math.max(0,30-elapsed);if(Math.floor(left)!==me.downLastSec){me.downLastSec=Math.floor(left);note('🆘 أنت واقع — باقي '+Math.ceil(left)+' ثانية للإنقاذ',1.1)}}}updateAchievementChecks(dt);if(host)wakeDormantZombiesToCap();
+function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed){const elapsed=(Date.now()-(me.downAt||Date.now()))/1000;if(elapsed>=30){me.downed=0;me.dead=1;me.hp=0;note('انتهى وقت الإنقاذ — هترجع الراوند الجاي',3)}else{const left=Math.max(0,30-elapsed);if(Math.floor(left)!==me.downLastSec){me.downLastSec=Math.floor(left);note('🆘 أنت واقع — باقي '+Math.ceil(left)+' ثانية للإنقاذ',1.1)}}}updateAchievementChecks(dt);if(host)wakeDormantZombiesToCap();
  if(secretDance){secretDance.t+=dt;const d=secretDance;d.m.position.set(d.px+Math.sin(d.t*5)*.35,d.py+Math.abs(Math.sin(d.t*7))*.12,d.pz);d.m.rotation.y=Math.sin(d.t*4)*.9;me.x=d.px+Math.sin(d.t*4)*.18;me.z=d.pz;me.a=Math.sin(d.t*4)*.5;meMesh.rotation.y=me.a;if(d.t>=30){scene.remove(d.m);secretDance=null;unlockAchievement('secret_dance');playing=false;showMenu('🎉 النهاية السرية!\nرقصت مع الزومبي لمدة 30 ثانية.');}}
  if(me.sledgeBuff>0){me.sledgeBuff=Math.max(0,me.sledgeBuff-dt);if(me.sledgeBuff===0)note('انتهت قوة سليدج — تقدر تجمع 10 قتلات تاني',2)}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0),tf=false,aimT=null,movT=null;
@@ -2035,7 +2011,7 @@ function step(dt){if(zhGigaFight&&zhGigaFight.active){zhGigaStep(dt);return}cons
  me.y+=(gy(me.x,me.z)-me.y)*Math.min(1,dt*14);
  if(me.speedRushT>0){me.speedRushT=Math.max(0,me.speedRushT-dt);spd*=1.22}const run=me.idle>1&&spd>.1,mv=Math.atan2(mx,mz);me.rk=Math.max(0,Math.min(1,me.rk+(run?1:-1)*dt*6));me.fa+=wr((run?mv:me.a)-me.fa)*Math.min(1,dt*12);me.ph+=dt*(10+4*me.rk)*spd;
  meMesh.visible=!me.dead;meMesh.position.set(me.x,me.y+Math.abs(Math.sin(me.ph))*.05*spd,me.z);meMesh.rotation.y=me.fa;meMesh.userData.sw=me.sw=Math.max(0,(me.sw||0)-dt);meMesh.userData.fireKick=Math.max(0,(meMesh.userData.fireKick||0)-dt);meMesh.rotation.order='YXZ';meMesh.rotation.x=me.dash>0?.9:0;pose(meMesh,me.ph,spd,spd>.1?wr(mv-me.fa):0,me.rk);setGun(meMesh,me.wk,me.up[me.wk]);
- if(host){const ps=[];if(!me.dead||me.downed)ps.push({x:me.x,z:me.z,y:me.y,r:roomAt(me.x,me.z)});for(const p of others())if(p.presence.hp>0||p.presence.downed)ps.push({x:p.presence.x,z:p.presence.z,y:Number(p.presence.y)||0,r:roomAt(p.presence.x,p.presence.z)});
+ if(host&&!(zhGigaFight&&zhGigaFight.active)){const ps=[];if(!me.dead||me.downed)ps.push({x:me.x,z:me.z,y:me.y,r:roomAt(me.x,me.z)});for(const p of others())if(p.presence.hp>0||p.presence.downed)ps.push({x:p.presence.x,z:p.presence.z,y:Number(p.presence.y)||0,r:roomAt(p.presence.x,p.presence.z)});
   if(RD.st==='run')RD.waveTime=(RD.waveTime||0)+dt;
   if(RL.hard&&RD.st==='run'){RD.h=(RD.h||0)+dt;if(RD.h>40){RD.h=0;RD.st='wait';RD.t=0}}
    if(RD.st==='run'){spawnT-=dt;if(RD.left>0&&spawnT<=0&&(activeZombieCount()<24||dormantZombieCount()<45)&&ps.length){spawnT=(performance.now()<(dormantWakeAt||0)?Math.max(.06,.16-RD.r*.002):Math.max(.16,.62-RD.r*.022))/(1+RL.eb.n);
@@ -2473,8 +2449,8 @@ function zhGigaBossPart(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
 }
 function zhGigaBossModel(){
  const root=new T.Group();root.name='gigachad-realistic';
- const skin=new T.MeshStandardMaterial({color:0x41464a,roughness:.9}),lit=new T.MeshStandardMaterial({color:0x596066,roughness:.88}),mid=new T.MeshStandardMaterial({color:0x30363b,roughness:.96}),dark=new T.MeshStandardMaterial({color:0x191d21,roughness:1}),hair=new T.MeshStandardMaterial({color:0x090b0e,roughness:.9}),hairHi=new T.MeshStandardMaterial({color:0x20252a,roughness:.9}),beard=new T.MeshStandardMaterial({color:0x111519,roughness:1}),shorts=new T.MeshStandardMaterial({color:0x101419,roughness:.96}),eye=new T.MeshStandardMaterial({color:0xc9c9c4}),iris=new T.MeshStandardMaterial({color:0x17191b}),mouthMat=new T.MeshBasicMaterial({color:0x100909});
- const sph=(p,m,x,y,z,sx,sy,sz,w=32,h=22)=>zhGigaBossPart(p,new T.SphereGeometry(1,w,h),m,x,y,z,sx,sy,sz);
+ const skin=new T.MeshLambertMaterial({color:0x41464a}),lit=new T.MeshLambertMaterial({color:0x596066}),mid=new T.MeshLambertMaterial({color:0x30363b}),dark=new T.MeshLambertMaterial({color:0x191d21}),hair=new T.MeshLambertMaterial({color:0x090b0e}),hairHi=new T.MeshLambertMaterial({color:0x20252a}),beard=new T.MeshLambertMaterial({color:0x111519}),shorts=new T.MeshLambertMaterial({color:0x101419}),eye=new T.MeshBasicMaterial({color:0xc9c9c4}),iris=new T.MeshBasicMaterial({color:0x17191b}),mouthMat=new T.MeshBasicMaterial({color:0x100909});
+ const sph=(p,m,x,y,z,sx,sy,sz,w=20,h=14)=>zhGigaBossPart(p,new T.SphereGeometry(1,w,h),m,x,y,z,sx,sy,sz);
  const cyl=(p,m,x,y,z,rt,rb,len,seg=24)=>zhGigaBossPart(p,new T.CylinderGeometry(rt,rb,len,seg),m,x,y,z);
  sph(root,shorts,0,.91,0,.43,.25,.31);const legs=[];
  for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.225,.88,0);root.add(leg);legs.push(leg);
@@ -2499,11 +2475,11 @@ function zhGigaBossModel(){
  sph(head,lit,0,.015,.265,.055,.13,.07,24,18);sph(head,skin,0,-.075,.315,.085,.055,.065,24,16);for(const side of [-1,1])sph(head,dark,side*.048,-.105,.306,.023,.014,.012,14,10);
  // Dense beard silhouette, cheek panels, moustache and pointed chin.
  sph(head,beard,0,-.205,.155,.205,.145,.15,28,18);for(const side of [-1,1]){const panel=sph(head,beard,side*.19,-.13,.115,.105,.19,.115,32,22);panel.rotation.z=side*.2;sph(head,beard,side*.095,-.205,.252,.105,.055,.035,24,16)}
- const tip=zhGigaBossPart(head,new T.ConeGeometry(.115,.25,28),beard,0,-.355,.18,.92,1,.9);tip.rotation.x=-.13;
+ const tip=zhGigaBossPart(head,new T.ConeGeometry(.105,.24,20),beard,0,-.355,.18,.92,1,.9);tip.rotation.x=-.13;
  const mouthMesh=sph(head,mouthMat,0,-.155,.302,.075,.018,.012,24,14);
  // Slicked-back dark hair and fine directional strands.
  sph(head,hair,0,.365,-.035,.315,.16,.30,48,30);sph(head,hairHi,0,.405,-.15,.255,.105,.27,40,24);sph(head,hair,0,.285,.105,.29,.085,.22,40,24);
- for(let i=0;i<7;i++){const x=(i-3)*.065;const strand=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x*.55,.49,.1),new T.Vector3(x,.51,-.04),new T.Vector3(x*1.12,.46,-.19),new T.Vector3(x*1.18,.39,-.31)]),16,.012,5,false),i%2?hairHi:hair);head.add(strand)}
+ for(let i=0;i<5;i++){const x=(i-2)*.078;const strand=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x*.55,.49,.1),new T.Vector3(x,.51,-.04),new T.Vector3(x*1.12,.46,-.19),new T.Vector3(x*1.18,.39,-.31)]),16,.012,5,false),i%2?hairHi:hair);head.add(strand)}
  for(const side of [-1,1]){sph(head,mid,side*.305,.025,.005,.035,.09,.065,20,14);sph(head,lit,side*.315,.025,.025,.018,.052,.025,16,10)}
  root.userData.arms=arms;root.userData.legs=legs;root.userData.head=head;root.userData.mouthMesh=mouthMesh;root.userData.gigachad=true;root.userData.setTransform=(x,y,z,rotationY=0,scale=1)=>{root.position.set(x,y,z);root.rotation.set(0,rotationY,0);root.scale.setScalar(scale)};root.userData.setTransform(0,0,0,0,1);return root;
 }
@@ -2515,23 +2491,20 @@ function zhGigaMakeBoss(){
 
 let zhGigaWorldVisibility=null,zhGigaDashClone=null,zhGigaDashTrail=null,zhGigaEffects=[],zhGigaOldCameraFar=null,zhGigaOldShadows=null;
 function zhGigaIsolateWorld(){
- if(zhGigaWorldVisibility)return;
- zhGigaOldCameraFar=cam.far;cam.far=Math.max(cam.far,420);cam.updateProjectionMatrix();
- zhGigaOldShadows=R.shadowMap.enabled;
- const keepRoots=new Set([zhGigaBossArena,meMesh,zhShieldMesh,zhGigaAuraMesh]),keepGeometry=new Set(),keepMaterials=new Set(),keepTextures=new Set();
- const collect=(root,geometries,materials,textures)=>root&&root.traverse?.(n=>{if(n.geometry)geometries.add(n.geometry);const list=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);for(const m of list){materials.add(m);for(const v of Object.values(m))if(v&&v.isTexture)textures.add(v)}});
- for(const o of scene.children)if(keepRoots.has(o)||o.isLight||o.userData?.zhKeepDuringGiga)collect(o,keepGeometry,keepMaterials,keepTextures);
- zhGigaWorldVisibility=[];const disposeGeometry=new Set(),disposeMaterials=new Set(),disposeTextures=new Set();
- for(const o of [...scene.children]){if(keepRoots.has(o)||o.isLight||o.userData?.zhKeepDuringGiga)continue;scene.remove(o);zhGigaWorldVisibility.push(o);collect(o,disposeGeometry,disposeMaterials,disposeTextures)}
- for(const t of disposeTextures)if(!keepTextures.has(t))t.dispose();for(const m of disposeMaterials)if(!keepMaterials.has(m))m.dispose();for(const g of disposeGeometry)if(!keepGeometry.has(g))g.dispose();
- if(R&&R.renderLists)R.renderLists.dispose();if(meMesh)meMesh.visible=true;
+ if(zhGigaWorldVisibility)return;zhGigaOldCameraFar=cam.far;cam.far=Math.max(cam.far,420);cam.updateProjectionMatrix();zhGigaOldShadows=R.shadowMap.enabled;R.shadowMap.enabled=false;
+ zhGigaWorldVisibility=[];
+ for(const o of scene.children){
+  const keep=o===zhGigaBossArena||o===meMesh||o.isLight||o.userData?.zhKeepDuringGiga;
+  zhGigaWorldVisibility.push([o,o.visible]);
+  if(!keep)scene.remove(o);
+ }
+ if(meMesh)meMesh.visible=true;
 }
 function zhGigaRestoreWorld(){
- if(!zhGigaWorldVisibility)return;
- // Old map resources were disposed on arena entry; end-of-fight reload rebuilds the normal world.
- zhGigaWorldVisibility=null;
- if(zhGigaOldCameraFar!==null){cam.far=zhGigaOldCameraFar;cam.updateProjectionMatrix()}zhGigaOldCameraFar=null;
- if(zhGigaOldShadows!==null){R.shadowMap.enabled=zhGigaOldShadows;zhGigaOldShadows=null;}
+ if(!zhGigaWorldVisibility)return;const geometries=new Set(),materials=new Set(),textures=new Set();
+ for(const [o] of zhGigaWorldVisibility){if(!o||o.userData?.zhKeepDuringGiga||o===meMesh||o===zhGigaBossArena)continue;o.traverse?.(n=>{if(n.geometry)geometries.add(n.geometry);const list=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);for(const m of list){materials.add(m);for(const v of Object.values(m))if(v&&v.isTexture)textures.add(v)}})}
+ for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();if(R&&R.renderLists)R.renderLists.dispose();zhGigaWorldVisibility=null;
+ if(zhGigaOldCameraFar!==null){cam.far=zhGigaOldCameraFar;cam.updateProjectionMatrix()}zhGigaOldCameraFar=null;if(zhGigaOldShadows!==null){R.shadowMap.enabled=zhGigaOldShadows;zhGigaOldShadows=null;}
 }
 function zhGigaIntroMessage(show){
  let el=$('zhGigaIntroMessage');
@@ -2824,7 +2797,7 @@ function loop(){requestAnimationFrame(loop);const zhFrameStart=performance.now()
  if(room){pingToken++;pingSentAt=performance.now();room.emit('ping',{id:pingToken});}}if(playing&&!menuOn&&!(zhGigaFight&&zhGigaFight.active)){updateRockShots(dt);updateMinigun(dt);updateBossWarningVisuals(dt);updateAbdul(dt);}
  let zhFrameSimSteps=0;const zhFrameSimStart=performance.now();
  if(playing&&!menuOn&&!(RL.open&&!room)&&!window._zhStepFault){
-  const simScale=room?1:Math.max(1,Math.min(5,gs)),fixedStep=1/60;
+  const simScale=(zhGigaFight&&zhGigaFight.active)?1:(room?1:Math.max(1,Math.min(5,gs))),fixedStep=1/60;
   zhSimAccumulator=Math.min(6/60,zhSimAccumulator+dt*simScale);
   let simSteps=0;zhDiagSimStart=performance.now();
   try{
@@ -2836,14 +2809,14 @@ function loop(){requestAnimationFrame(loop);const zhFrameStart=performance.now()
  }else if(!playing||menuOn){zhSimAccumulator=0}
  const zhFrameSimMs=performance.now()-zhFrameSimStart;
  zhDiagSimMs+=zhFrameSimMs;
- const k=Math.min(1,dt*5);camx+=(me.x-camx)*k;camz+=(me.z-camz)*k;let nearWall=window._zhNearWall||false;if(!(zhGigaFight&&zhGigaFight.active)){window._zhWallCheck=(window._zhWallCheck||0)+1;if(window._zhWallCheck%6===0){nearWall=false;const cr=RM[roomAt(me.x,me.z)],pad=3;for(const w of WALLS){if(w.x1<cr.x0-pad||w.x0>cr.x1+pad||w.z1<cr.z0-pad||w.z0>cr.z1+pad)continue;const dx=Math.max(w.x0-me.x,0,me.x-w.x1),dz=Math.max(w.z0-me.z,0,me.z-w.z1);if(Math.hypot(dx,dz)<2.25&&Math.abs(((w.y0||0)+(w.y1||3))*.5-me.y)<3){nearWall=true;break}}window._zhNearWall=nearWall}}const customFlatMap=activeMapId!==0; if(customFlatMap)nearWall=false;const basementView=activeMapId===0&&me.y<-2.5;const camLift=camAuto?(customFlatMap?18:(nearWall?20:18)):camLiftManual,camForward=camAuto?13:camDistManual;
-  if(zhGigaFight&&zhGigaFight.active&&!firstPerson){cam.up.set(0,1,0);cam.position.set(me.x,me.y+68,me.z+76);cam.lookAt(zhGigaArenaCenter.x,me.y,zhGigaArenaCenter.z)}else if(firstPerson){cam.up.set(0,1,0);const fx=aimD.x||0,fz=aimD.z||1;cam.position.set(me.x,me.y+1.58,me.z);cam.lookAt(me.x+fx*6,me.y+1.48,me.z+fz*6)}
+ const k=Math.min(1,dt*5);camx+=(me.x-camx)*k;camz+=(me.z-camz)*k;let nearWall=window._zhNearWall||false;window._zhWallCheck=(window._zhWallCheck||0)+1;if(window._zhWallCheck%6===0){nearWall=false;const cr=RM[roomAt(me.x,me.z)],pad=3;for(const w of WALLS){if(w.x1<cr.x0-pad||w.x0>cr.x1+pad||w.z1<cr.z0-pad||w.z0>cr.z1+pad)continue;const dx=Math.max(w.x0-me.x,0,me.x-w.x1),dz=Math.max(w.z0-me.z,0,me.z-w.z1);if(Math.hypot(dx,dz)<2.25&&Math.abs(((w.y0||0)+(w.y1||3))*.5-me.y)<3){nearWall=true;break}}window._zhNearWall=nearWall}const customFlatMap=activeMapId!==0; if(customFlatMap)nearWall=false;const basementView=activeMapId===0&&me.y<-2.5;const camLift=camAuto?(customFlatMap?18:(nearWall?20:18)):camLiftManual,camForward=camAuto?13:camDistManual;
+  if(firstPerson){cam.up.set(0,1,0);const fx=aimD.x||0,fz=aimD.z||1;cam.position.set(me.x,me.y+1.58,me.z);cam.lookAt(me.x+fx*6,me.y+1.48,me.z+fz*6)}
   else if(!camAuto&&camPreset===2){cam.up.set(0,0,-1);cam.position.set(camx,me.y+Math.max(30,camLift),camz);cam.lookAt(camx,me.y+.15,camz)}
   else{cam.up.set(0,1,0);const reverse=!camAuto&&camPreset===3;cam.position.set(camx,me.y+camLift,camz+(reverse?-Math.abs(camForward):camForward));cam.lookAt(camx,me.y+(camAuto?(customFlatMap?1.1:(nearWall?1.65:0.55)):camTiltManual),camz+(reverse?2.2:-(nearWall?2.2:2)))}
  if(meMesh)meMesh.visible=!firstPerson;
  const shouldRender=(playing&&!menuOn)||(now-lastIdleRender>=220);let zhFrameRenderMs=0;
  if(shouldRender){lastIdleRender=now;if(!(zhGigaFight&&zhGigaFight.active))updateShopCulling();const zhRenderStart=performance.now();try{R.render(scene,cam)}catch(renderErr){window._zhRenderFault=String(renderErr&&renderErr.stack||renderErr);console.warn('Frame render recovered',renderErr);try{R.shadowMap.enabled=false;sun.castShadow=false;R.setClearColor(0x0e1014,1);R.render(scene,cam)}catch(renderErr2){console.error('Renderer frame failed',renderErr2)}}zhFrameRenderMs=performance.now()-zhRenderStart;zhDiagRenderMs+=zhFrameRenderMs;zhDiagCalls=R.info.render.calls||0;zhDiagTriangles=R.info.render.triangles||0;}
- zhDiagFrames++;zhDiagFrameMs+=performance.now()-zhFrameStart;const zhDiagNow=performance.now();if(zhDiagNow-zhDiagStamp>=1000){const span=zhDiagNow-zhDiagStamp;const n=Math.max(1,zhDiagFrames);if(!zhRecording&&!zhHasRecordingReport)zhDiagCopyText='Zombie House Live Performance V168\nFPS: '+Math.round(zhDiagFrames*1000/span)+'\nRAF interval average: '+(zhDiagIntervals?zhDiagIntervalMs/zhDiagIntervals:0).toFixed(2)+' ms\nCPU frame work: '+(zhDiagFrameMs/n).toFixed(2)+' ms\nZombies: '+Z.size+'\nActive zombies: '+activeZombieCount()+'\nGame state: '+(playing&&!menuOn?'PLAYING':'PAUSED/MENU')+' | Map: '+activeMapId+' | Room: '+roomAt(me.x,me.z)+'\nGiga boss: '+(zhGigaFight&&zhGigaFight.active?(zhGigaFight.state+' / HP '+(zhGigaBoss?Math.ceil(zhGigaBoss.hp):'?')):'inactive')+'\nStep fault: '+(window._zhStepFault?'YES':'none')+' | Render fault: '+(window._zhRenderFault?'YES':'none')+'\nDropped sim frames: '+zhDroppedSimulationFrames+'\nSimulation CPU: '+(zhDiagSimMs/n).toFixed(2)+' ms\nRender submit CPU: '+(zhDiagRenderMs/n).toFixed(2)+' ms\nDraw calls: '+zhDiagCalls+'\nTriangles: '+zhDiagTriangles+'\nGeometries: '+(R.info.memory.geometries||0)+'\nTextures: '+(R.info.memory.textures||0);zhDiagHud.style.display='none';zhHammerBtn.style.display=playing&&!menuOn?'block':'none';if(!playing||menuOn)zhPerfPanel.style.display='none';zhDiagFrames=0;zhDiagStamp=zhDiagNow;zhDiagSimMs=0;zhDiagRenderMs=0;zhDiagFrameMs=0;zhDiagIntervalMs=0;zhDiagIntervals=0;}
+ zhDiagFrames++;zhDiagFrameMs+=performance.now()-zhFrameStart;const zhDiagNow=performance.now();if(zhDiagNow-zhDiagStamp>=1000){const span=zhDiagNow-zhDiagStamp;const n=Math.max(1,zhDiagFrames);if(!zhRecording&&!zhHasRecordingReport)zhDiagCopyText='Zombie House Live Performance V159\nFPS: '+Math.round(zhDiagFrames*1000/span)+'\nRAF interval average: '+(zhDiagIntervals?zhDiagIntervalMs/zhDiagIntervals:0).toFixed(2)+' ms\nCPU frame work: '+(zhDiagFrameMs/n).toFixed(2)+' ms\nZombies: '+Z.size+'\nActive zombies: '+activeZombieCount()+'\nGame state: '+(playing&&!menuOn?'PLAYING':'PAUSED/MENU')+' | Map: '+activeMapId+' | Room: '+roomAt(me.x,me.z)+'\nGiga boss: '+(zhGigaFight&&zhGigaFight.active?(zhGigaFight.state+' / HP '+(zhGigaBoss?Math.ceil(zhGigaBoss.hp):'?')):'inactive')+'\nStep fault: '+(window._zhStepFault?'YES':'none')+' | Render fault: '+(window._zhRenderFault?'YES':'none')+'\nDropped sim frames: '+zhDroppedSimulationFrames+'\nSimulation CPU: '+(zhDiagSimMs/n).toFixed(2)+' ms\nRender submit CPU: '+(zhDiagRenderMs/n).toFixed(2)+' ms\nDraw calls: '+zhDiagCalls+'\nTriangles: '+zhDiagTriangles+'\nGeometries: '+(R.info.memory.geometries||0)+'\nTextures: '+(R.info.memory.textures||0)+'\nArena mode: '+(zhGigaFight&&zhGigaFight.active?'BOSS-ONLY':'NORMAL')+'\nBoss projectiles: '+(zhGigaProjectiles?zhGigaProjectiles.length:0)+'\nBoss effects: '+(zhGigaEffects?zhGigaEffects.length:0)+'\nShop culling: '+(zhGigaFight&&zhGigaFight.active?'SUSPENDED':'ACTIVE')+'\nBackground zombie spawning: '+(zhGigaFight&&zhGigaFight.active?'SUSPENDED':'ACTIVE');zhDiagHud.style.display='none';zhHammerBtn.style.display=playing&&!menuOn?'block':'none';if(!playing||menuOn)zhPerfPanel.style.display='none';zhDiagFrames=0;zhDiagStamp=zhDiagNow;zhDiagSimMs=0;zhDiagRenderMs=0;zhDiagFrameMs=0;zhDiagIntervalMs=0;zhDiagIntervals=0;}
  if(zhRecording&&(!playing||menuOn||me.dead)){zhRecordEvent('GAMEPLAY_STOPPED','playing='+playing+'; menuOn='+menuOn+'; dead='+!!me.dead);zhStopRecording(false)}
  if(zhRecording&&playing&&!menuOn&&!me.dead){
   const frameMs=performance.now()-zhFrameStart,active=activeZombieCount(),zombies=Z.size,geom=R.info.memory.geometries||0,tex=R.info.memory.textures||0;

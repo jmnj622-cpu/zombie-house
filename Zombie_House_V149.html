@@ -469,7 +469,7 @@ const T=THREE,$=i=>document.getElementById(i),app=$('app'),touch='ontouchstart' 
 // V123: keep the fullscreen control outside the clipped HUD container.
 app.appendChild($('fs'));
 let adaptivePerformance=true,showPerfHud=true,renderScale=1,adaptiveSlow=0,adaptiveFast=0;
-try{const ap=localStorage.getItem('zh_perf_adaptive');if(ap!==null)adaptivePerformance=ap==='1';const sf=localStorage.getItem('zh_show_fps');if(sf!==null)showPerfHud=sf==='1'}catch(e){}
+try{const ap=localStorage.getItem('zh_perf_adaptive');if(ap==='1')adaptivePerformance=true;const sf=localStorage.getItem('zh_show_fps');if(sf!==null)showPerfHud=sf==='1'}catch(e){}
 const WP={knife:{n:'سكينة',mag:1,cd:.35,d:10,p:1,sp:0,rl:0,rg:2.4,melee:1},hammer:{n:'مطرقة التدمير',mag:1,cd:.42,d:500,p:1,sp:0,rl:0,rg:2.8,melee:1},chessShot:{n:'ذا روك',mag:2,cd:2.0,d:9999,p:1,sp:0,rl:0,rg:60,pierce:1},pistol:{n:'مسدس',c:200,mag:12,cd:.28,d:1,p:1,sp:.01,rl:1.1,rg:30},
  smg:{n:'SMG',c:200,mag:30,cd:.09,d:1,p:1,sp:.07,rl:1.5,rg:24},
  shotgun:{n:'شوتجن',c:400,mag:6,cd:.8,d:1,p:7,sp:.2,rl:1.9,rg:11},
@@ -551,7 +551,7 @@ attachRendererRecovery(R);
 let graphicsQuality=2,qualityLights=[],ultraSurfaceMaps=null;
 try{graphicsQuality=Math.max(0,Math.min(6,parseInt(localStorage.getItem('zh_graphics_quality')||'2',10)||0))}catch(e){}
 let rot=false,GW=1,GH=1;
-function renderPixelRatio(){return Math.max(.55,Math.min((devicePixelRatio||1)*renderScale,touch?(adaptivePerformance?.85:1.15):(adaptivePerformance?1.1:1.65)))}
+function renderPixelRatio(){const dpr=devicePixelRatio||1;return Math.max(.55,Math.min(dpr*renderScale,touch?(adaptivePerformance?1.15*renderScale:1.15):(adaptivePerformance?1.65*renderScale:1.65)))}
 function applyRenderScale(){try{if(!R||window._zhContextLost)return;R.setPixelRatio(renderPixelRatio());R.setSize(GW,GH,false)}catch(e){console.warn('Adaptive render scale update failed',e)}}
 function layout(){const vw=document.documentElement.clientWidth||innerWidth,vh=document.documentElement.clientHeight||innerHeight;rot=touch&&vh>vw;GW=rot?vh:vw;GH=rot?vw:vh;app.classList.toggle('ui-compact',GW<760||GH<390);app.classList.toggle('ui-wide',GW>=1000&&GH>=520);document.documentElement.style.setProperty('--zh-vh',(window.visualViewport?.height||vh)+'px');
  app.style.width=GW+'px';app.style.height=GH+'px';app.style.transformOrigin='0 0';app.style.transform=rot?`translate(${vw}px,0) rotate(90deg)`:'none';
@@ -2117,7 +2117,7 @@ window.getZombieHouseLastError=()=>window._zhStepFault||window._zhRenderFault||'
 function syncPerfControls(){const a=$('settingsAdaptive'),b=$('graphicsAdaptive'),f=$('settingsFps');if(a)a.checked=adaptivePerformance;if(b)b.checked=adaptivePerformance;if(f)f.checked=showPerfHud}
 function setAdaptivePerformance(on){adaptivePerformance=!!on;adaptiveSlow=0;adaptiveFast=0;try{localStorage.setItem('zh_perf_adaptive',adaptivePerformance?'1':'0')}catch(e){}syncPerfControls()}
 function setPerfHudVisible(on){showPerfHud=!!on;try{localStorage.setItem('zh_show_fps',showPerfHud?'1':'0')}catch(e){}const el=$('perfHud');if(el)el.style.display=showPerfHud&&playing&&!menuOn?'block':'none';syncPerfControls()}
-function optimizePerformanceNow(){adaptivePerformance=false;graphicsQuality=2;applyGraphicsQuality(2);renderScale=1;applyRenderScale();note('تم ضبط الجرافيك على المتوسط لتحسين الأداء',2.5)}
+function optimizePerformanceNow(){adaptivePerformance=true;graphicsQuality=2;applyGraphicsQuality(2);renderScale=.82;applyRenderScale();note('تم تفعيل وضع الأداء التلقائي وتقليل دقة الرسم لتحسين السلاسة',2.5)}
 function updatePerfLabel(){const el=$('perfHud');if(!el)return;el.textContent=room?'FPS: '+(el.dataset.fps||'--')+' • Ping: '+(pingMs===null?'--':pingMs+' ms'):'FPS: '+(el.dataset.fps||'--');}
 syncPerfControls();
 if($('settingsAdaptive'))$('settingsAdaptive').closest('label').style.display='none';

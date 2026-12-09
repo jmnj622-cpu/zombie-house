@@ -2433,19 +2433,27 @@ function zhGigaCloseConfirm(){const panel=$('zhGigaConfirm');if(panel)panel.styl
 function zhGigaCreateArena(){
  if(zhGigaBossArena)return;
  const g=new T.Group();zhGigaBossArena=g;const cx=zhGigaArenaCenter.x,cz=zhGigaArenaCenter.z;
- const under=new T.Mesh(new T.PlaneGeometry(104,104),new T.MeshStandardMaterial({color:0x10151a,roughness:1}));under.rotation.x=-Math.PI/2;under.position.set(cx,-.22,cz);under.receiveShadow=true;g.add(under);const floor=new T.Mesh(new T.PlaneGeometry(96,96),new T.MeshStandardMaterial({color:0x252b31,roughness:.88,metalness:.08}));floor.rotation.x=-Math.PI/2;floor.position.set(cx,-.08,cz);floor.receiveShadow=true;g.add(floor);
- const inner=new T.Mesh(new T.PlaneGeometry(48,48),new T.MeshStandardMaterial({color:0x343b41,roughness:.72,metalness:.12}));inner.rotation.x=-Math.PI/2;inner.position.set(cx,-.035,cz);inner.receiveShadow=true;g.add(inner);
+ const planeGeo=zhGigaSharedGeometry('giga-arena-plane-unit',()=>new T.PlaneGeometry(1,1));
+ const boxGeo=zhGigaSharedGeometry('giga-arena-box-unit',()=>new T.BoxGeometry(1,1,1));
+ const cylinder=(key,rt,rb,h,segments)=>zhGigaSharedGeometry('giga-arena-cylinder-'+key,()=>new T.CylinderGeometry(rt,rb,h,segments));
+ const meshBox=(material,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(boxGeo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m};
+ const under=new T.Mesh(planeGeo,new T.MeshStandardMaterial({color:0x10151a,roughness:1}));under.scale.set(104,104,1);under.rotation.x=-Math.PI/2;under.position.set(cx,-.22,cz);under.receiveShadow=true;g.add(under);
+ const floor=new T.Mesh(planeGeo,new T.MeshStandardMaterial({color:0x252b31,roughness:.88,metalness:.08}));floor.scale.set(96,96,1);floor.rotation.x=-Math.PI/2;floor.position.set(cx,-.08,cz);floor.receiveShadow=true;g.add(floor);
+ const inner=new T.Mesh(planeGeo,new T.MeshStandardMaterial({color:0x343b41,roughness:.72,metalness:.12}));inner.scale.set(48,48,1);inner.rotation.x=-Math.PI/2;inner.position.set(cx,-.035,cz);inner.receiveShadow=true;g.add(inner);
  const gold=new T.MeshStandardMaterial({color:0xc6a052,metalness:.75,roughness:.28,emissive:0x52380c,emissiveIntensity:.35});
- for(const r of [24,46]){const edge=new T.Mesh(new T.BoxGeometry(96,.12,.16),gold);edge.position.set(cx,.08,cz-r);g.add(edge);const edge2=edge.clone();edge2.position.z=cz+r;g.add(edge2);const side=new T.Mesh(new T.BoxGeometry(.16,.12,96),gold);side.position.set(cx-r,.08,cz);g.add(side);const side2=side.clone();side2.position.x=cx+r;g.add(side2)}
- for(let i=0;i<12;i++){const a=i*Math.PI/6,x=cx+Math.sin(a)*40,z=cz+Math.cos(a)*40;const col=new T.Group();const base=new T.Mesh(new T.CylinderGeometry(1.35,1.65,.65,16),gold);base.position.y=.3;col.add(base);const shaft=new T.Mesh(new T.CylinderGeometry(.66,.92,8,20),new T.MeshStandardMaterial({color:0x3e464a,roughness:.75,metalness:.55}));shaft.position.y=4.4;col.add(shaft);const cap=new T.Mesh(new T.CylinderGeometry(1.05,.7,.5,16),gold);cap.position.y=8.65;col.add(cap);col.position.set(x,0,z);g.add(col)}
- const bossPad=new T.Mesh(new T.BoxGeometry(15,1.25,15),new T.MeshStandardMaterial({color:0x41484e,metalness:.38,roughness:.58}));bossPad.position.set(cx,.55,cz);bossPad.castShadow=true;bossPad.receiveShadow=true;g.add(bossPad);const padTop=new T.Mesh(new T.BoxGeometry(13.8,.12,13.8),new T.MeshStandardMaterial({color:0x596168,metalness:.28,roughness:.52}));padTop.position.set(cx,1.22,cz);g.add(padTop);
- const sig=new T.Mesh(new T.TorusGeometry(6,.12,14,80),gold);sig.rotation.x=Math.PI/2;sig.position.set(cx,1.13,cz);g.add(sig);
+ for(const r of [24,46]){g.add(meshBox(gold,cx,.08,cz-r,96,.12,.16));g.add(meshBox(gold,cx,.08,cz+r,96,.12,.16));g.add(meshBox(gold,cx-r,.08,cz,.16,.12,96));g.add(meshBox(gold,cx+r,.08,cz,.16,.12,96))}
+ const shaftMat=new T.MeshStandardMaterial({color:0x3e464a,roughness:.75,metalness:.55});
+ const baseGeo=cylinder('pillar-base',1.35,1.65,.65,16),shaftGeo=cylinder('pillar-shaft',.66,.92,8,20),capGeo=cylinder('pillar-cap',1.05,.7,.5,16);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,x=cx+Math.sin(a)*40,z=cz+Math.cos(a)*40;const col=new T.Group();const base=new T.Mesh(baseGeo,gold);base.position.y=.3;col.add(base);const shaft=new T.Mesh(shaftGeo,shaftMat);shaft.position.y=4.4;col.add(shaft);const cap=new T.Mesh(capGeo,gold);cap.position.y=8.65;col.add(cap);col.position.set(x,0,z);g.add(col)}
+ const bossPad=meshBox(new T.MeshStandardMaterial({color:0x41484e,metalness:.38,roughness:.58}),cx,.55,cz,15,1.25,15);bossPad.castShadow=true;bossPad.receiveShadow=true;g.add(bossPad);
+ const padTop=meshBox(new T.MeshStandardMaterial({color:0x596168,metalness:.28,roughness:.52}),cx,1.22,cz,13.8,.12,13.8);g.add(padTop);
+ const sig=new T.Mesh(zhGigaSharedGeometry('giga-arena-sigil-torus',()=>new T.TorusGeometry(6,.12,14,80)),gold);sig.rotation.x=Math.PI/2;sig.position.set(cx,1.13,cz);g.add(sig);
  // V170: visual-only dark aperture marks the central platform as the laser source.
- const laserAperture=new T.Mesh(new T.CircleGeometry(1.72,48),new T.MeshBasicMaterial({color:0x020406,side:T.DoubleSide,depthWrite:false}));laserAperture.rotation.x=-Math.PI/2;laserAperture.position.set(cx,1.286,cz+3.15);g.add(laserAperture);
- const apertureRim=new T.Mesh(new T.TorusGeometry(1.82,.085,10,48),new T.MeshStandardMaterial({color:0x343b40,metalness:.8,roughness:.28,emissive:0x250606,emissiveIntensity:.3}));apertureRim.rotation.x=Math.PI/2;apertureRim.position.set(cx,1.29,cz+3.15);g.add(apertureRim);
+ const laserAperture=new T.Mesh(zhGigaSharedGeometry('giga-arena-aperture',()=>new T.CircleGeometry(1,48)),new T.MeshBasicMaterial({color:0x020406,side:T.DoubleSide,depthWrite:false}));laserAperture.scale.setScalar(1.72);laserAperture.rotation.x=-Math.PI/2;laserAperture.position.set(cx,1.286,cz+3.15);g.add(laserAperture);
+ const apertureRim=new T.Mesh(zhGigaSharedGeometry('giga-arena-aperture-rim',()=>new T.TorusGeometry(1.82,.085,10,48)),new T.MeshStandardMaterial({color:0x343b40,metalness:.8,roughness:.28,emissive:0x250606,emissiveIntensity:.3}));apertureRim.rotation.x=Math.PI/2;apertureRim.position.set(cx,1.29,cz+3.15);g.add(apertureRim);
  const light=new T.PointLight(0xffd17a,2,75,2);light.position.set(cx,18,cz);g.add(light);
  const wallMat=new T.MeshStandardMaterial({color:0x20272d,roughness:.92});
- const wall=(x0,x1,z0,z1)=>{const m=new T.Mesh(new T.BoxGeometry(x1-x0,10,z1-z0),wallMat);m.position.set((x0+x1)/2,5,(z0+z1)/2);m.receiveShadow=true;g.add(m);zhGigaArenaWalls.push({x0,x1,z0,z1,y0:0,y1:10})};
+ const wall=(x0,x1,z0,z1)=>{const m=meshBox(wallMat,(x0+x1)/2,5,(z0+z1)/2,x1-x0,10,z1-z0);m.receiveShadow=true;g.add(m);zhGigaArenaWalls.push({x0,x1,z0,z1,y0:0,y1:10})};
  wall(cx-50,cx+50,cz-50,cz-49);wall(cx-50,cx+50,cz+49,cz+50);wall(cx-50,cx-49,cz-49,cz+49);wall(cx+49,cx+50,cz-49,cz+49);
  g.visible=false;scene.add(g);
 }

@@ -2552,13 +2552,13 @@ function zhGigaIsolateWorld(){
  for(const o of scene.children){
   const keep=o===zhGigaBossArena||o===meMesh||o.isLight||o.userData?.zhKeepDuringGiga;
   zhGigaWorldVisibility.push([o,o.visible]);
-  if(!keep)o.visible=false;
+  if(!keep)scene.remove(o);
  }
  if(meMesh)meMesh.visible=true;
 }
 function zhGigaRestoreWorld(){
  if(!zhGigaWorldVisibility)return;
- for(const [o,v] of zhGigaWorldVisibility)if(o&&o.parent===scene)o.visible=v;
+ for(const [o,v] of zhGigaWorldVisibility){if(!o)continue;if(o.parent!==scene)scene.add(o);o.visible=v;}
  zhGigaWorldVisibility=null;
 }
 function zhGigaIntroMessage(show){

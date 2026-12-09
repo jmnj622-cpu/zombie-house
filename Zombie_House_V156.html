@@ -2690,11 +2690,12 @@ document.body.appendChild(zhRecordStatus);
 let zhDiagCopyText='لم يتم تسجيل تقرير بعد.';
 let zhRecording=false,zhRecordStart=0,zhRecordFrames=0,zhRecordLastSecond=0,zhRecordSecondFrames=0,zhRecordMinFps=Infinity,zhRecordWorstSecond=0,zhRecordWorstFps=Infinity;
 let zhRecordSum={interval:0,frame:0,sim:0,render:0,zombies:0,active:0,calls:0,triangles:0,geometries:0,textures:0,steps:0};
-let zhRecordMax={zombies:0,active:0,frame:0,sim:0,render:0,steps:0};
+let zhRecordMax={zombies:0,active:0,frame:0,sim:0,render:0,steps:0,interval:0};
+let zhRecordRooms=new Set(),zhRecordWorstRoom=-1,zhRecordLastRoom=-1,zhRecordRoomChanges=0,zhRecordWorstIntervalAt=0;
 function zhStartRecording(){
  zhRecording=true;zhRecordStart=performance.now();zhRecordLastSecond=zhRecordStart;zhRecordFrames=0;zhRecordSecondFrames=0;zhRecordMinFps=Infinity;zhRecordWorstSecond=0;zhRecordWorstFps=Infinity;
  zhRecordSum={interval:0,frame:0,sim:0,render:0,zombies:0,active:0,calls:0,triangles:0,geometries:0,textures:0,steps:0};
- zhRecordMax={zombies:0,active:0,frame:0,sim:0,render:0,steps:0};
+ zhRecordMax={zombies:0,active:0,frame:0,sim:0,render:0,steps:0,interval:0};zhRecordRooms=new Set();zhRecordWorstRoom=-1;zhRecordLastRoom=-1;zhRecordRoomChanges=0;zhRecordWorstIntervalAt=0;
  zhRecordBtn.textContent='■ STOP';zhRecordBtn.title='إيقاف التسجيل وإنشاء التقرير';zhRecordBtn.style.background='linear-gradient(145deg,#a52b36,#451018)';
  zhRecordStatus.style.display='block';zhRecordStatus.textContent='REC 00:00';
 }
@@ -2711,6 +2712,9 @@ function zhStopRecording(autoStop){
  'Average FPS: '+(zhRecordFrames*1000/duration).toFixed(1),
  'Lowest 1-second FPS: '+(Number.isFinite(zhRecordMinFps)?zhRecordMinFps.toFixed(1):'N/A'),
  'Worst 1-second window starts at: '+zhRecordWorstSecond.toFixed(1)+' s',
+ 'Player room during worst FPS window (index): '+zhRecordWorstRoom,
+ 'Rooms visited (indices): '+Array.from(zhRecordRooms).sort((a,b)=>a-b).join(', '),
+ 'Room transitions: '+zhRecordRoomChanges,
  'Average RAF interval: '+avg('interval').toFixed(2)+' ms',
  'Average CPU frame work: '+avg('frame').toFixed(2)+' ms',
  'Average Simulation CPU: '+avg('sim').toFixed(2)+' ms',
@@ -2722,6 +2726,7 @@ function zhStopRecording(autoStop){
  'Average Geometries: '+avg('geometries').toFixed(0),
  'Average Textures: '+avg('textures').toFixed(0),
  'Average simulation steps/frame: '+avg('steps').toFixed(2)+' | Peak: '+zhRecordMax.steps,
+ 'Worst RAF interval: '+zhRecordMax.interval.toFixed(2)+' ms at '+zhRecordWorstIntervalAt.toFixed(1)+' s',
  'Worst frame CPU: '+zhRecordMax.frame.toFixed(2)+' ms',
  'Worst simulation CPU/frame: '+zhRecordMax.sim.toFixed(2)+' ms',
  'Worst render submit CPU/frame: '+zhRecordMax.render.toFixed(2)+' ms',
@@ -2772,10 +2777,10 @@ function loop(){requestAnimationFrame(loop);const zhFrameStart=performance.now()
  if(zhRecording){
   const frameMs=performance.now()-zhFrameStart,active=activeZombieCount(),zombies=Z.size,geom=R.info.memory.geometries||0,tex=R.info.memory.textures||0;
   zhRecordFrames++;zhRecordSecondFrames++;
-  zhRecordSum.interval+=zhRawInterval;zhRecordSum.frame+=frameMs;zhRecordSum.sim+=zhFrameSimMs;zhRecordSum.render+=zhFrameRenderMs;
+  zhRecordSum.interval+=zhRawInterval;zhRecordSum.frame+=frameMs;const currentRoom=roomAt(me.x,me.z);zhRecordRooms.add(currentRoom);if(zhRecordLastRoom>=0&&currentRoom!==zhRecordLastRoom)zhRecordRoomChanges++;zhRecordLastRoom=currentRoom;if(zhRawInterval>zhRecordMax.interval){zhRecordMax.interval=zhRawInterval;zhRecordWorstIntervalAt=(performance.now()-zhRecordStart)/1000;}zhRecordSum.sim+=zhFrameSimMs;zhRecordSum.render+=zhFrameRenderMs;
   zhRecordSum.zombies+=zombies;zhRecordSum.active+=active;zhRecordSum.calls+=R.info.render.calls||0;zhRecordSum.triangles+=R.info.render.triangles||0;zhRecordSum.geometries+=geom;zhRecordSum.textures+=tex;zhRecordSum.steps+=zhFrameSimSteps;
   zhRecordMax.zombies=Math.max(zhRecordMax.zombies,zombies);zhRecordMax.active=Math.max(zhRecordMax.active,active);zhRecordMax.frame=Math.max(zhRecordMax.frame,frameMs);zhRecordMax.sim=Math.max(zhRecordMax.sim,zhFrameSimMs);zhRecordMax.render=Math.max(zhRecordMax.render,zhFrameRenderMs);zhRecordMax.steps=Math.max(zhRecordMax.steps,zhFrameSimSteps);
-  const secNow=performance.now();if(secNow-zhRecordLastSecond>=1000){const secSpan=secNow-zhRecordLastSecond,secFps=zhRecordSecondFrames*1000/secSpan;if(secFps<zhRecordMinFps){zhRecordMinFps=secFps;zhRecordWorstFps=secFps;zhRecordWorstSecond=(zhRecordLastSecond-zhRecordStart)/1000}zhRecordSecondFrames=0;zhRecordLastSecond=secNow}
+  const secNow=performance.now();if(secNow-zhRecordLastSecond>=1000){const secSpan=secNow-zhRecordLastSecond,secFps=zhRecordSecondFrames*1000/secSpan;if(secFps<zhRecordMinFps){zhRecordMinFps=secFps;zhRecordWorstFps=secFps;zhRecordWorstSecond=(zhRecordLastSecond-zhRecordStart)/1000;zhRecordWorstRoom=roomAt(me.x,me.z)}zhRecordSecondFrames=0;zhRecordLastSecond=secNow}
   const elapsed=secNow-zhRecordStart;zhRecordStatus.textContent='REC '+Math.floor(elapsed/60000).toString().padStart(2,'0')+':'+Math.floor(elapsed/1000%60).toString().padStart(2,'0');
   if(elapsed>=300000)zhStopRecording(true);
  }

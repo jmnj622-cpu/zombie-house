@@ -1900,7 +1900,7 @@ $('lobbyStart').onclick=()=>{if(!room||!isHost()||roomStarted)return;const mapId
 $('leaveRoom').onclick=async()=>{try{if(room){room.close();if(room._meRef)await room._meRef.remove();}}catch(e){}room=null;roomCode='';$('lobbyPanel').style.display='none';$('coopPanel').style.display='flex';$('pn').textContent='غادرت الغرفة.'};
 // input
 $('zhParryBtn').addEventListener('click',zhParryStart);$('zhShieldBtn').addEventListener('click',zhShieldStart);
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyG'&&!e.repeat)zhShieldStart();addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyB'&&!e.repeat)zhParryStart();if(e.code==='KeyR')reload();if(e.code==='KeyE')buy();if(e.code==='KeyQ')swap(1);if(e.code==='KeyZ')swap(-1);if(e.code==='KeyV')stab();if(e.code==='ShiftLeft'||e.code==='Space')dash()});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyG'&&!e.repeat)zhShieldStart();if(e.code==='KeyB'&&!e.repeat)zhParryStart();if(e.code==='KeyR')reload();if(e.code==='KeyE')buy();if(e.code==='KeyQ')swap(1);if(e.code==='KeyZ')swap(-1);if(e.code==='KeyV')stab();if(e.code==='ShiftLeft'||e.code==='Space')dash()});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('mousemove',e=>{if(!rot)mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1)});
 addEventListener('mousedown',e=>{if(!e.target.closest('.b,.c,#menu,#lv'))fire=true});addEventListener('mouseup',()=>fire=false);
@@ -2153,7 +2153,7 @@ function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed)
  const actionNow=nearAct();$('pr').textContent=promptOf(actionNow)||hintTx();$('by').style.display=actionNow?'block':'none';
  gT-=dt;if(gT<=0&&Z.size){gT=1.5+Math.random()*2.5;sfx('groan')}if(noteT>0)noteT-=dt;msg.textContent=noteT>0?noteTx:''}
 const zhShieldGeometry=new T.SphereGeometry(1.8,18,14),zhShieldMaterial=new T.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.22,wireframe:true,depthWrite:false});zhShieldMesh=new T.Mesh(zhShieldGeometry,zhShieldMaterial);zhShieldMesh.visible=false;scene.add(zhShieldMesh);
-window.getZombieHouseLastError=()=>window.getZombieHouseLastError=()=>window._zhStepFault||window._zhRenderFault||'لا يوجد خطأ مسجل';let fpsFrames=0,fpsStamp=performance.now(),lastIdleRender=0;
+window.getZombieHouseLastError=()=>window._zhStepFault||window._zhRenderFault||'لا يوجد خطأ مسجل';let fpsFrames=0,fpsStamp=performance.now(),lastIdleRender=0;
 function syncPerfControls(){const a=$('settingsAdaptive'),b=$('graphicsAdaptive'),f=$('settingsFps');if(a)a.checked=adaptivePerformance;if(b)b.checked=adaptivePerformance;if(f)f.checked=showPerfHud}
 function setAdaptivePerformance(on){adaptivePerformance=!!on;adaptiveSlow=0;adaptiveFast=0;try{localStorage.setItem('zh_perf_adaptive',adaptivePerformance?'1':'0')}catch(e){}syncPerfControls()}
 function setPerfHudVisible(on){showPerfHud=!!on;try{localStorage.setItem('zh_show_fps',showPerfHud?'1':'0')}catch(e){}const el=$('perfHud');if(el)el.style.display=showPerfHud&&playing&&!menuOn?'block':'none';syncPerfControls()}

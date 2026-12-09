@@ -1584,14 +1584,15 @@ function zombieHealthMultiplier(r){
 }
 // V106: boss ground telegraphs — bright red floor lane with raised arrowheads.
 const bossWarningMeshes=new Map();let bossWarningVisualAccumulator=0;
+let bossWarningHasActive=false;
 function setBossWarning(o,x,z,dx,dz,len,width,duration,kind){
- const l=Math.hypot(dx,dz)||1;o.warnT=duration;o.warnX=x;o.warnZ=z;o.warnDX=dx/l;o.warnDZ=dz/l;o.warnLen=len;o.warnW=width;o.warnKind=kind||1;
+ const l=Math.hypot(dx,dz)||1;o.warnT=duration;o.warnX=x;o.warnZ=z;o.warnDX=dx/l;o.warnDZ=dz/l;o.warnLen=len;o.warnW=width;o.warnKind=kind||1;bossWarningHasActive=true;
 }
 function updateBossWarningVisuals(dt){
  bossWarningVisualAccumulator+=Math.max(0,Math.min(.08,Number(dt)||0));
  if(bossWarningVisualAccumulator<1/30)return;
  bossWarningVisualAccumulator%=1/30;
- if(!Z.size&&!bossWarningMeshes.size)return;
+ if(!bossWarningHasActive&&!bossWarningMeshes.size)return;
  const alive=new Set();
  for(const o of Z.values()){
   if(o.ty!=='b'||!(o.warnT>0))continue;alive.add(o.id);
@@ -1610,6 +1611,7 @@ function updateBossWarningVisuals(dt){
   g.userData.arrows.forEach((a,i)=>{a.visible=i<5;const slide=(phase*.035+i/5)%1;a.position.set(0,.085,-len*.45+slide*len*.9);a.scale.setScalar(1+.08*Math.sin(phase+i));});
  }
  for(const [id,g] of bossWarningMeshes)if(!alive.has(id)){scene.remove(g);g.traverse(v=>{if(v.material){v.material.dispose()}if(v.geometry)v.geometry.dispose()});bossWarningMeshes.delete(id)}
+ bossWarningHasActive=alive.size>0;
 }
 function pointSegmentDistance(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/l)):0;return Math.hypot(px-(ax+dx*t),pz-(az+dz*t))}
 // A boss pulse temporarily suppresses purchased perks, then restores the exact set.
@@ -1981,7 +1983,7 @@ $('rl').onclick=reload;$('kn').onclick=()=>{if(me.char==='mohamed'){if(me.own.in
 if(touch)$('bt').style.display='flex';$('camOpen').style.display='block';
 const plane=new T.Plane(new T.Vector3(0,1,0),0),rc=new T.Raycaster(),vv=new T.Vector3();
 function stick(id,o){const e=$(id);if(!o){e.style.display='none';return}let vx=o.x-o.x0,vy=o.y-o.y0;const l=Math.hypot(vx,vy);if(l>48){vx*=48/l;vy*=48/l}e.style.display='block';e.style.left=o.x0-48+'px';e.style.top=o.y0-48+'px';e.firstChild.style.transform=`translate(${vx}px,${vy}px)`}
-function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed){const elapsed=(Date.now()-(me.downAt||Date.now()))/1000;if(elapsed>=30){me.downed=0;me.dead=1;me.hp=0;note('انتهى وقت الإنقاذ — هترجع الراوند الجاي',3)}else{const left=Math.max(0,30-elapsed);if(Math.floor(left)!==me.downLastSec){me.downLastSec=Math.floor(left);note('🆘 أنت واقع — باقي '+Math.ceil(left)+' ثانية للإنقاذ',1.1)}}}updateAchievementChecks(dt);if(host)wakeDormantZombiesToCap();
+function step(dt){const host=isHost();updateBossPerkLock(dt);if(room&&me.downed){const elapsed=(Date.now()-(me.downAt||Date.now()))/1000;if(elapsed>=30){me.downed=0;me.dead=1;me.hp=0;note('انتهى وقت الإنقاذ — هترجع الراوند الجاي',3)}else{const left=Math.max(0,30-elapsed);if(Math.floor(left)!==me.downLastSec){me.downLastSec=Math.floor(left);note('🆘 أنت واقع — باقي '+Math.ceil(left)+' ثانية للإنقاذ',1.1)}}}updateAchievementChecks(dt);if(host){dormantWakeAt-=dt;if(dormantWakeAt<=0){dormantWakeAt=.25;wakeDormantZombiesToCap()}}
  if(secretDance){secretDance.t+=dt;const d=secretDance;d.m.position.set(d.px+Math.sin(d.t*5)*.35,d.py+Math.abs(Math.sin(d.t*7))*.12,d.pz);d.m.rotation.y=Math.sin(d.t*4)*.9;me.x=d.px+Math.sin(d.t*4)*.18;me.z=d.pz;me.a=Math.sin(d.t*4)*.5;meMesh.rotation.y=me.a;if(d.t>=30){scene.remove(d.m);secretDance=null;unlockAchievement('secret_dance');playing=false;zhFlushProgressStorage();showMenu('🎉 النهاية السرية!\nرقصت مع الزومبي لمدة 30 ثانية.');}}
  if(me.sledgeBuff>0){me.sledgeBuff=Math.max(0,me.sledgeBuff-dt);if(me.sledgeBuff===0)note('انتهت قوة سليدج — تقدر تجمع 10 قتلات تاني',2)}
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0),tf=false,aimT=null,movT=null;
@@ -2450,6 +2452,8 @@ function zhGigaCreateArena(){
 function zhGigaArenaToggle(on){zhGigaCreateArena();zhGigaBossArena.visible=!!on;for(const w of zhGigaArenaWalls){const i=WALLS.indexOf(w);if(i>=0)WALLS.splice(i,1)}if(on)WALLS.push(...zhGigaArenaWalls)}
 
 /* V143: standalone procedural Giga Chad boss model. No external assets. */
+const zhGigaSharedGeometryCache=new Map();
+function zhGigaSharedGeometry(key,create){let g=zhGigaSharedGeometryCache.get(key);if(!g){g=create();g.userData.zhGigaShared=true;zhGigaSharedGeometryCache.set(key,g)}return g}
 function zhGigaBossPart(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
  const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);
  mesh.castShadow=false;mesh.receiveShadow=false;parent.add(mesh);return mesh;
@@ -2457,8 +2461,8 @@ function zhGigaBossPart(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
 function zhGigaBossModel(){
  const root=new T.Group();root.name='gigachad-realistic';
  const skin=new T.MeshLambertMaterial({color:0x41464a}),lit=new T.MeshLambertMaterial({color:0x596066}),mid=new T.MeshLambertMaterial({color:0x30363b}),dark=new T.MeshLambertMaterial({color:0x191d21}),hair=new T.MeshLambertMaterial({color:0x090b0e}),hairHi=new T.MeshLambertMaterial({color:0x20252a}),beard=new T.MeshLambertMaterial({color:0x111519}),shorts=new T.MeshLambertMaterial({color:0x101419}),eye=new T.MeshBasicMaterial({color:0xc9c9c4}),iris=new T.MeshBasicMaterial({color:0x17191b}),mouthMat=new T.MeshBasicMaterial({color:0x100909});
- const sph=(p,m,x,y,z,sx,sy,sz,w=20,h=14)=>zhGigaBossPart(p,new T.SphereGeometry(1,w,h),m,x,y,z,sx,sy,sz);
- const cyl=(p,m,x,y,z,rt,rb,len,seg=24)=>zhGigaBossPart(p,new T.CylinderGeometry(rt,rb,len,seg),m,x,y,z);
+ const sph=(p,m,x,y,z,sx,sy,sz,w=20,h=14)=>zhGigaBossPart(p,zhGigaSharedGeometry('boss-sphere-'+w+'x'+h,()=>new T.SphereGeometry(1,w,h)),m,x,y,z,sx,sy,sz);
+ const cyl=(p,m,x,y,z,rt,rb,len,seg=24)=>zhGigaBossPart(p,zhGigaSharedGeometry('boss-cylinder-'+rt+'-'+rb+'-'+len+'-'+seg,()=>new T.CylinderGeometry(rt,rb,len,seg)),m,x,y,z);
  sph(root,shorts,0,.91,0,.43,.25,.31);const legs=[];
  for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.225,.88,0);root.add(leg);legs.push(leg);
   sph(leg,skin,0,-.2,0,.205,.34,.215);sph(leg,lit,0,-.25,.11,.145,.25,.11);sph(leg,mid,side*.06,-.43,-.035,.115,.22,.14);sph(leg,skin,0,-.59,.015,.145,.25,.16);sph(leg,lit,0,-.73,.05,.125,.23,.135);sph(leg,skin,0,-.84,.055,.115,.13,.13);sph(leg,skin,0,-.94,.15,.17,.09,.29);
@@ -2537,7 +2541,7 @@ function zhGigaCreateDashClone(){
  trail.position.set(zhGigaArenaCenter.x,.2,zhGigaArenaCenter.z);scene.add(trail);zhGigaDashTrail=trail;
 }
 function zhGigaClearDashClone(){
- for(const o of [zhGigaDashClone,zhGigaDashTrail])if(o){if(o.parent)o.parent.remove(o);o.traverse?.(m=>{if(m.geometry)m.geometry.dispose();if(m.material){if(Array.isArray(m.material))m.material.forEach(x=>x.dispose());else m.material.dispose()}})}
+ for(const o of [zhGigaDashClone,zhGigaDashTrail])if(o){if(o.parent)o.parent.remove(o);o.traverse?.(m=>{if(m.geometry&&!m.geometry.userData?.zhGigaShared)m.geometry.dispose();if(m.material){if(Array.isArray(m.material))m.material.forEach(x=>x.dispose());else m.material.dispose()}})}
  zhGigaDashClone=null;zhGigaDashTrail=null;
 }
 function zhGigaPlayerHit(damage,color=0xff4d4d){
@@ -2803,7 +2807,12 @@ document.addEventListener('pointerdown',e=>{if(!zhRecording)return;const el=e.ta
 try{if(typeof PerformanceObserver==='function'){const po=new PerformanceObserver(list=>{for(const x of list.getEntries()){if(zhRecording){zhRecordLongTaskTotal++;zhRecordPeakLongTask=Math.max(zhRecordPeakLongTask,x.duration);zhRecordLongTasks.push({t:+((x.startTime-zhRecordStart)/1000).toFixed(2),ms:+x.duration.toFixed(1)});if(zhRecordLongTasks.length>50)zhRecordLongTasks.shift();}}});po.observe({entryTypes:['longtask']})}}catch(e){}
 let zhSimAccumulator=0,zhDroppedSimulationFrames=0;
 function loop(){requestAnimationFrame(loop);const zhFrameStart=performance.now();zombiePathBudget=1;if(!Number.isFinite(me.mo)||me.mo<0)me.mo=0;const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);const zhRawInterval=zhDiagLastFrameAt>0?now-zhDiagLastFrameAt:0;if(zhRawInterval>0){zhDiagIntervalMs+=zhRawInterval;zhDiagIntervals++}zhDiagLastFrameAt=now;t0=now;fpsFrames++;if(now-fpsStamp>=1000){const fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;$('perfHud').dataset.fps=String(fps);if(playing)updatePerfLabel();
- if(room){pingToken++;pingSentAt=performance.now();room.emit('ping',{id:pingToken});}}if(playing&&!menuOn&&!(zhGigaFight&&zhGigaFight.active)){updateRockShots(dt);updateMinigun(dt);updateBossWarningVisuals(dt);updateAbdul(dt);}
+ if(room){pingToken++;pingSentAt=performance.now();room.emit('ping',{id:pingToken});}}if(playing&&!menuOn&&!(zhGigaFight&&zhGigaFight.active)){
+  if(rockShots.length)updateRockShots(dt);
+  if(minigunDrops.length||miniGunTime>0)updateMinigun(dt);
+  if(bossWarningHasActive||bossWarningMeshes.size)updateBossWarningVisuals(dt);
+  if(me.char==='zandani'||abdulModel)updateAbdul(dt);
+ }
  let zhFrameSimSteps=0;const zhFrameSimStart=performance.now();
  if(playing&&!menuOn&&!(RL.open&&!room)&&!window._zhStepFault){
   const simScale=(zhGigaFight&&zhGigaFight.active)?1:(room?1:Math.max(1,Math.min(5,gs))),fixedStep=1/60;

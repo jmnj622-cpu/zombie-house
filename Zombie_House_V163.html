@@ -2462,7 +2462,6 @@ function zhGigaBossModel(){
  const cyl=(p,m,x,y,z,rt,rb,len,seg=24)=>zhGigaBossPart(p,new T.CylinderGeometry(rt,rb,len,seg),m,x,y,z);
  // Lower body and legs.
  sph(root,shorts,0,.91,0,.48,.34,.34,40,28);
- zhGigaBossPart(root,new T.BoxGeometry(.83,.12,.56),shorts,0,.91,.02);
  const legs=[];
  for(const side of [-1,1]){
   const leg=new T.Group();leg.position.set(side*.235,.83,0);root.add(leg);legs.push(leg);
@@ -2474,7 +2473,7 @@ function zhGigaBossModel(){
  }
  // Waist, tapered abdomen, and broad sculpted chest.
  sph(root,skin,0,1.22,0,.43,.36,.29);
- sph(root,skin,0,1.53,-.005,.57,.49,.31,48,32);
+ const torsoProfile=[[0,-.43],[.29,-.43],[.37,-.29],[.42,-.12],[.50,.04],[.57,.22],[.54,.34],[.40,.46],[.22,.49],[0,.49]].map(v=>new T.Vector2(v[0],v[1]));zhGigaBossPart(root,new T.LatheGeometry(torsoProfile,40),skin,0,1.52,0);
  for(const side of [-1,1]){
   sph(root,skinLight,side*.285,1.65,.19,.30,.235,.17,40,28);
   sph(root,skin,side*.22,1.32,.235,.185,.115,.105);
@@ -2534,8 +2533,6 @@ function zhGigaBossModel(){
   sph(root,stubble,side*(.19+i*.025),2.30-i*.018,.275-i*.008,.018,.018,.012,12,8);
  }
  // Subtle waistband detail; no armor or external textures.
- const belt=cyl(root,gold,0,1.015,0,.455,.455,.045,40);belt.rotation.x=Math.PI/2;
- const buckle=zhGigaBossPart(root,new T.BoxGeometry(.12,.10,.035),gold,0,1.015,.31);
  root.userData.arms=arms;root.userData.legs=legs;root.userData.gigachad=true;
  root.userData.setTransform=(x,y,z,rotationY=0,scale=1)=>{root.position.set(x,y,z);root.rotation.set(0,rotationY,0);root.scale.setScalar(scale)};
  root.userData.setTransform(0,0,0,0,1);

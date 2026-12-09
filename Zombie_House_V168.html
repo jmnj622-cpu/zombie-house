@@ -2473,8 +2473,8 @@ function zhGigaBossPart(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
 }
 function zhGigaBossModel(){
  const root=new T.Group();root.name='gigachad-realistic';
- const skin=new T.MeshLambertMaterial({color:0x41464a}),lit=new T.MeshLambertMaterial({color:0x596066}),mid=new T.MeshLambertMaterial({color:0x30363b}),dark=new T.MeshLambertMaterial({color:0x191d21}),hair=new T.MeshLambertMaterial({color:0x090b0e}),hairHi=new T.MeshLambertMaterial({color:0x20252a}),beard=new T.MeshLambertMaterial({color:0x111519}),shorts=new T.MeshLambertMaterial({color:0x101419}),eye=new T.MeshBasicMaterial({color:0xc9c9c4}),iris=new T.MeshBasicMaterial({color:0x17191b}),mouthMat=new T.MeshBasicMaterial({color:0x100909});
- const sph=(p,m,x,y,z,sx,sy,sz,w=20,h=14)=>zhGigaBossPart(p,new T.SphereGeometry(1,w,h),m,x,y,z,sx,sy,sz);
+ const skin=new T.MeshStandardMaterial({color:0x41464a,roughness:.9}),lit=new T.MeshStandardMaterial({color:0x596066,roughness:.88}),mid=new T.MeshStandardMaterial({color:0x30363b,roughness:.96}),dark=new T.MeshStandardMaterial({color:0x191d21,roughness:1}),hair=new T.MeshStandardMaterial({color:0x090b0e,roughness:.9}),hairHi=new T.MeshStandardMaterial({color:0x20252a,roughness:.9}),beard=new T.MeshStandardMaterial({color:0x111519,roughness:1}),shorts=new T.MeshStandardMaterial({color:0x101419,roughness:.96}),eye=new T.MeshStandardMaterial({color:0xc9c9c4}),iris=new T.MeshStandardMaterial({color:0x17191b}),mouthMat=new T.MeshBasicMaterial({color:0x100909});
+ const sph=(p,m,x,y,z,sx,sy,sz,w=32,h=22)=>zhGigaBossPart(p,new T.SphereGeometry(1,w,h),m,x,y,z,sx,sy,sz);
  const cyl=(p,m,x,y,z,rt,rb,len,seg=24)=>zhGigaBossPart(p,new T.CylinderGeometry(rt,rb,len,seg),m,x,y,z);
  sph(root,shorts,0,.91,0,.43,.25,.31);const legs=[];
  for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.225,.88,0);root.add(leg);legs.push(leg);
@@ -2499,11 +2499,11 @@ function zhGigaBossModel(){
  sph(head,lit,0,.015,.265,.055,.13,.07,24,18);sph(head,skin,0,-.075,.315,.085,.055,.065,24,16);for(const side of [-1,1])sph(head,dark,side*.048,-.105,.306,.023,.014,.012,14,10);
  // Dense beard silhouette, cheek panels, moustache and pointed chin.
  sph(head,beard,0,-.205,.155,.205,.145,.15,28,18);for(const side of [-1,1]){const panel=sph(head,beard,side*.19,-.13,.115,.105,.19,.115,32,22);panel.rotation.z=side*.2;sph(head,beard,side*.095,-.205,.252,.105,.055,.035,24,16)}
- const tip=zhGigaBossPart(head,new T.ConeGeometry(.105,.24,20),beard,0,-.355,.18,.92,1,.9);tip.rotation.x=-.13;
+ const tip=zhGigaBossPart(head,new T.ConeGeometry(.115,.25,28),beard,0,-.355,.18,.92,1,.9);tip.rotation.x=-.13;
  const mouthMesh=sph(head,mouthMat,0,-.155,.302,.075,.018,.012,24,14);
  // Slicked-back dark hair and fine directional strands.
  sph(head,hair,0,.365,-.035,.315,.16,.30,48,30);sph(head,hairHi,0,.405,-.15,.255,.105,.27,40,24);sph(head,hair,0,.285,.105,.29,.085,.22,40,24);
- for(let i=0;i<5;i++){const x=(i-2)*.078;const strand=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x*.55,.49,.1),new T.Vector3(x,.51,-.04),new T.Vector3(x*1.12,.46,-.19),new T.Vector3(x*1.18,.39,-.31)]),16,.012,5,false),i%2?hairHi:hair);head.add(strand)}
+ for(let i=0;i<7;i++){const x=(i-3)*.065;const strand=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x*.55,.49,.1),new T.Vector3(x,.51,-.04),new T.Vector3(x*1.12,.46,-.19),new T.Vector3(x*1.18,.39,-.31)]),16,.012,5,false),i%2?hairHi:hair);head.add(strand)}
  for(const side of [-1,1]){sph(head,mid,side*.305,.025,.005,.035,.09,.065,20,14);sph(head,lit,side*.315,.025,.025,.018,.052,.025,16,10)}
  root.userData.arms=arms;root.userData.legs=legs;root.userData.head=head;root.userData.mouthMesh=mouthMesh;root.userData.gigachad=true;root.userData.setTransform=(x,y,z,rotationY=0,scale=1)=>{root.position.set(x,y,z);root.rotation.set(0,rotationY,0);root.scale.setScalar(scale)};root.userData.setTransform(0,0,0,0,1);return root;
 }
@@ -2517,7 +2517,7 @@ let zhGigaWorldVisibility=null,zhGigaDashClone=null,zhGigaDashTrail=null,zhGigaE
 function zhGigaIsolateWorld(){
  if(zhGigaWorldVisibility)return;
  zhGigaOldCameraFar=cam.far;cam.far=Math.max(cam.far,420);cam.updateProjectionMatrix();
- zhGigaOldShadows=R.shadowMap.enabled;R.shadowMap.enabled=false;
+ zhGigaOldShadows=R.shadowMap.enabled;
  const keepRoots=new Set([zhGigaBossArena,meMesh,zhShieldMesh,zhGigaAuraMesh]),keepGeometry=new Set(),keepMaterials=new Set(),keepTextures=new Set();
  const collect=(root,geometries,materials,textures)=>root&&root.traverse?.(n=>{if(n.geometry)geometries.add(n.geometry);const list=Array.isArray(n.material)?n.material:(n.material?[n.material]:[]);for(const m of list){materials.add(m);for(const v of Object.values(m))if(v&&v.isTexture)textures.add(v)}});
  for(const o of scene.children)if(keepRoots.has(o)||o.isLight||o.userData?.zhKeepDuringGiga)collect(o,keepGeometry,keepMaterials,keepTextures);

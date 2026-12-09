@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head>
-<!-- V116: fitted rounded goggles and torso-hugging armor, corrected floating accessories -->
+<!-- V167: pool the Giga dash clone to prevent repeated heavyweight geometry allocation -->\n<!-- V116: fitted rounded goggles and torso-hugging armor, corrected floating accessories -->
 <!-- V96: guard removed legacy settings buttons so startup initialization continues; based on V94 --><meta charset="utf-8">
 <script id="zh-ui-watchdog-v1">
 (function(){
@@ -63,7 +63,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zombie House V165 - Boss Arena Camera Fix</title>
+<title>Zombie House V167 - Boss Arena Performance Fix</title>
 <!-- V106: boss telegraphs, Shadow Hunter overhaul, and cross-device Minigun auto-fire -->
 <!-- V101: dedicated perk room and five new perks -->
 <!-- V107: Added single Punishment enemy after fast clears beyond round 15; HP starts at 1 and doubles on each consecutive fast clear. V100: no-window rooms spawn at farthest safe interior point; retain V98 PC aim assist and upper-floor safeguards -->
@@ -2597,18 +2597,29 @@ function zhGigaImpact(x,z,color=0x64dfff,size=5){
 function zhGigaUpdateEffects(dt){
  for(let i=zhGigaEffects.length-1;i>=0;i--){const e=zhGigaEffects[i];e.life-=dt;const t=1-Math.max(0,e.life)/e.max;e.mesh.scale.setScalar(1+t*2.2);e.mesh.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=Math.max(0,.95-t)});if(e.life<=0){zhGigaCleanupEffect(e.mesh);zhGigaEffects.splice(i,1)}}
 }
+// V167: build the heavyweight dash silhouette once and reuse it; avoid allocating ~88 geometries on every punch.
 function zhGigaCreateDashClone(){
- zhGigaClearDashClone();const m=zhGigaBossModel();
- m.scale.setScalar(1.72);
- const blue=new T.MeshStandardMaterial({color:0x36bfff,emissive:0x0878c9,emissiveIntensity:1.35,transparent:true,opacity:.66,roughness:.32,metalness:.18,depthWrite:false});
- m.traverse(o=>{if(o.isMesh){if(o.material&&o.material.dispose)o.material.dispose();o.material=blue}});
- m.position.set(zhGigaArenaCenter.x,0,zhGigaArenaCenter.z);scene.add(m);zhGigaDashClone=m;
- const trail=new T.Mesh(new T.BoxGeometry(2.7,.16,28),new T.MeshBasicMaterial({color:0x39bfff,transparent:true,opacity:.46,depthWrite:false}));
- trail.position.set(zhGigaArenaCenter.x,.2,zhGigaArenaCenter.z);scene.add(trail);zhGigaDashTrail=trail;
+ if(!zhGigaDashClone){
+  const m=zhGigaBossModel(),blue=new T.MeshStandardMaterial({color:0x36bfff,emissive:0x0878c9,emissiveIntensity:1.35,transparent:true,opacity:.66,roughness:.32,metalness:.18,depthWrite:false}),oldMaterials=new Set();
+  m.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material.forEach(x=>oldMaterials.add(x));else if(o.material)oldMaterials.add(o.material);o.material=blue}});
+  oldMaterials.forEach(x=>x.dispose());
+  m.scale.setScalar(1.72);m.position.set(zhGigaArenaCenter.x,0,zhGigaArenaCenter.z);scene.add(m);zhGigaDashClone=m;
+ }
+ if(!zhGigaDashTrail){
+  const trail=new T.Mesh(new T.BoxGeometry(2.7,.16,28),new T.MeshBasicMaterial({color:0x39bfff,transparent:true,opacity:.46,depthWrite:false}));
+  trail.position.set(zhGigaArenaCenter.x,.2,zhGigaArenaCenter.z);scene.add(trail);zhGigaDashTrail=trail;
+ }
+ zhGigaDashClone.visible=true;zhGigaDashTrail.visible=true;
+ zhGigaDashClone.position.set(zhGigaArenaCenter.x,0,zhGigaArenaCenter.z);zhGigaDashClone.rotation.set(0,0,0);
 }
 function zhGigaClearDashClone(){
- for(const o of [zhGigaDashClone,zhGigaDashTrail])if(o){if(o.parent)o.parent.remove(o);o.traverse?.(m=>{if(m.geometry)m.geometry.dispose();if(m.material){if(Array.isArray(m.material))m.material.forEach(x=>x.dispose());else m.material.dispose()}})}
- zhGigaDashClone=null;zhGigaDashTrail=null;
+ if(zhGigaDashClone)zhGigaDashClone.visible=false;
+ if(zhGigaDashTrail)zhGigaDashTrail.visible=false;
+}
+function zhGigaDisposeDashClone(){
+ const roots=[zhGigaDashClone,zhGigaDashTrail],geometries=new Set(),materials=new Set();
+ for(const root of roots){if(!root)continue;if(root.parent)root.parent.remove(root);root.traverse?.(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>materials.add(m));else materials.add(o.material)}});if(root.geometry)geometries.add(root.geometry);if(root.material){if(Array.isArray(root.material))root.material.forEach(m=>materials.add(m));else materials.add(root.material)}}
+ geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());zhGigaDashClone=null;zhGigaDashTrail=null;
 }
 function zhGigaPlayerHit(damage,color=0xff4d4d){
  if(zhParryActive()){zhParrySuccess();if(zhGigaBoss&&Z.has(zhGigaBoss.id)){if(isHost())hurt(zhGigaBoss,Math.max(2500,Math.round(damage*450)),0);else if(room)room.emit('hit',{id:zhGigaBoss.id,d:Math.max(2500,Math.round(damage*450))})}zhGigaImpact(me.x,me.z,0x72dcff,6);burst(me.x,0,me.z,18,5,0x72dcff);return false}
@@ -2694,7 +2705,7 @@ function zhGigaUpdateQuest(dt){
  if(zhGigaFight&&zhGigaFight.active){const b=zhGigaBoss&&Z.get(zhGigaBoss.id);if(b)$('bs').textContent='👑 ملك الأورا: '+Math.max(0,Math.ceil(b.hp)).toLocaleString('en-US')+' / 500,000'}
 }
 function zhGigaEndFight(defeated){
- if(!zhGigaFight||!zhGigaFight.active||zhGigaFight.returning)return;defeated=!!zhGigaWon;zhGigaFight.returning=true;zhGigaFight.active=false;if(typeof zhRecordEvent==='function'&&zhRecording){zhRecordEvent('GIGA_BOSS_FIGHT_END','defeated='+defeated+'; playerDead='+!!me.dead+'; hp='+me.hp);zhStopRecording(false)}zhGigaStopMusic();zhGigaIntroMessage(false);zhGigaClearDashClone();zhGigaEffects.forEach(e=>zhGigaCleanupEffect(e.mesh));zhGigaEffects=[];zhGigaRemoveBeam();zhGigaMarkers.forEach(zhGigaCleanupEffect);zhGigaMarkers=[];if(zhParryStone){zhGigaCleanupEffect(zhParryStone.mesh);zhParryStone=null}zhGigaProjectiles.forEach(p=>zhGigaCleanupEffect(p.m));zhGigaProjectiles=[];for(const r of zhGigaFight.screamRings||[])zhGigaCleanupEffect(r.mesh);zhGigaFight.screamRings=[];if(zhGigaGolden){zhGigaCleanupEffect(zhGigaGolden.mesh);zhGigaGolden=null}zhGigaArenaToggle(false);zhGigaRestoreWorld();if(!defeated&&zhGigaBoss&&Z.has(zhGigaBoss.id))rmZ(zhGigaBoss.id);activeMapId=0;me.x=0;me.z=3;me.y=0;camx=0;camz=3;me.dead=0;me.downed=0;me.hp=Math.max(1,Math.min(hpMax(),me.hp));me.inv=2;RD.st='wait';RD.t=3;RD.left=0;RD.sp=0;note(defeated?'🏆 سقط ملك الأورا! تم فتح شخصية جيجا تشاد والإنجاز الجديد':'انتهت المحاولة. تقدر تستعد وتبدأ جولة جديدة',5);if(defeated){if(!unlockedCharacters.includes('giga'))unlockedCharacters.push('giga');saveCharacterProgress();unlockAchievement('giga_chad_slayer');renderCharacterMenu();sfx('lvl')}zhGigaFight=null;zhGigaBoss=null;note('تم تنظيف موارد الماب القديمة. سيتم إعادة تحميل اللعبة لبناء خريطة نظيفة.',3);setTimeout(()=>location.reload(),2600);
+ if(!zhGigaFight||!zhGigaFight.active||zhGigaFight.returning)return;defeated=!!zhGigaWon;zhGigaFight.returning=true;zhGigaFight.active=false;if(typeof zhRecordEvent==='function'&&zhRecording){zhRecordEvent('GIGA_BOSS_FIGHT_END','defeated='+defeated+'; playerDead='+!!me.dead+'; hp='+me.hp);zhStopRecording(false)}zhGigaStopMusic();zhGigaIntroMessage(false);zhGigaDisposeDashClone();zhGigaEffects.forEach(e=>zhGigaCleanupEffect(e.mesh));zhGigaEffects=[];zhGigaRemoveBeam();zhGigaMarkers.forEach(zhGigaCleanupEffect);zhGigaMarkers=[];if(zhParryStone){zhGigaCleanupEffect(zhParryStone.mesh);zhParryStone=null}zhGigaProjectiles.forEach(p=>zhGigaCleanupEffect(p.m));zhGigaProjectiles=[];for(const r of zhGigaFight.screamRings||[])zhGigaCleanupEffect(r.mesh);zhGigaFight.screamRings=[];if(zhGigaGolden){zhGigaCleanupEffect(zhGigaGolden.mesh);zhGigaGolden=null}zhGigaArenaToggle(false);zhGigaRestoreWorld();if(!defeated&&zhGigaBoss&&Z.has(zhGigaBoss.id))rmZ(zhGigaBoss.id);activeMapId=0;me.x=0;me.z=3;me.y=0;camx=0;camz=3;me.dead=0;me.downed=0;me.hp=Math.max(1,Math.min(hpMax(),me.hp));me.inv=2;RD.st='wait';RD.t=3;RD.left=0;RD.sp=0;note(defeated?'🏆 سقط ملك الأورا! تم فتح شخصية جيجا تشاد والإنجاز الجديد':'انتهت المحاولة. تقدر تستعد وتبدأ جولة جديدة',5);if(defeated){if(!unlockedCharacters.includes('giga'))unlockedCharacters.push('giga');saveCharacterProgress();unlockAchievement('giga_chad_slayer');renderCharacterMenu();sfx('lvl')}zhGigaFight=null;zhGigaBoss=null;note('تم تنظيف موارد الماب القديمة. سيتم إعادة تحميل اللعبة لبناء خريطة نظيفة.',3);setTimeout(()=>location.reload(),2600);
 }
 function zhGigaStartMusic(){zhGigaStopMusic();zhGigaMusicCycles=0;zhGigaMusicElapsed=0;try{zhGigaAudio=new Audio('./giga_chad_theme_twice.mp3');zhGigaAudio.preload='auto';zhGigaAudio.loop=false;zhGigaAudio.volume=.9;const playPromise=zhGigaAudio.play();if(playPromise&&playPromise.catch)playPromise.catch(err=>console.warn('Giga Chad theme playback failed',err));}catch(err){console.warn('Giga Chad theme unavailable',err)}zhGigaMusicTimer=setInterval(()=>{if(!zhGigaFight||!zhGigaFight.active||!zhGigaAudio)return;zhGigaMusicElapsed=zhGigaAudio.currentTime;if(zhGigaMusicElapsed>=128&&zhGigaMusicCycles===0)zhGigaMusicCycles=1;if(zhGigaAudio.ended){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}},100)}
 function zhGigaStopMusic(){if(zhGigaMusicTimer){clearInterval(zhGigaMusicTimer);zhGigaMusicTimer=0}if(zhGigaAudio){const old=zhGigaAudio;zhGigaAudio=null;try{old.pause();old.currentTime=0;old.removeAttribute('src');old.load()}catch(e){console.warn('Giga music cleanup failed',e)}}zhGigaMusicElapsed=0;zhGigaMusicBeat=0;zhGigaMusicCycles=0}

@@ -2644,21 +2644,21 @@ const zhDiagHud=document.createElement('div');
 zhDiagHud.id='zhPerfDiag';
 zhDiagHud.style.cssText='position:fixed;z-index:99999;left:6px;top:6px;max-width:calc(100vw - 12px);padding:7px 9px;border:1px solid #70d8ff88;border-radius:8px;background:#07131be8;color:#d9f4ff;font:11px/1.55 monospace;white-space:pre;pointer-events:none;display:none;text-shadow:none';
 document.body.appendChild(zhDiagHud);
-let zhDiagFrames=0,zhDiagStamp=performance.now(),zhDiagSimMs=0,zhDiagRenderMs=0,zhDiagFrameMs=0,zhDiagCalls=0,zhDiagTriangles=0;
+let zhDiagFrames=0,zhDiagStamp=performance.now(),zhDiagSimMs=0,zhDiagRenderMs=0,zhDiagFrameMs=0,zhDiagCalls=0,zhDiagTriangles=0,zhDiagSimStart=0;
 let zhSimAccumulator=0;
 function loop(){requestAnimationFrame(loop);const zhFrameStart=performance.now();zombiePathBudget=1;if(!Number.isFinite(me.mo)||me.mo<0)me.mo=0;const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;fpsFrames++;if(now-fpsStamp>=1000){const fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;$('perfHud').dataset.fps=String(fps);if(playing)updatePerfLabel();
  if(room){pingToken++;pingSentAt=performance.now();room.emit('ping',{id:pingToken});}}if(playing&&!menuOn){updateRockShots(dt);updateMinigun(dt);updateBossWarningVisuals(dt);updateAbdul(dt);}
  if(playing&&!menuOn&&!(RL.open&&!room)&&!window._zhStepFault){
   const simScale=room?1:Math.max(1,Math.min(5,gs)),fixedStep=1/60;
   zhSimAccumulator=Math.min(6/60,zhSimAccumulator+dt*simScale);
-  let simSteps=0;const zhSimStart=performance.now();
+  let simSteps=0;zhDiagSimStart=performance.now();
   try{
    while(zhSimAccumulator>=fixedStep&&simSteps<6){step(fixedStep);zhSimAccumulator-=fixedStep;simSteps++}
    if(simSteps>=6&&zhSimAccumulator>=fixedStep)zhSimAccumulator=0;
    if(simSteps>0)autoKnifeTick(Math.min(.05,simSteps*fixedStep));
   }catch(stepErr){window._zhStepFault=String(stepErr&&stepErr.stack||stepErr);console.error('Zombie House simulation stopped safely:',stepErr);try{note('حدث خطأ أثناء بدء الجولة. تم إيقاف التحديث مؤقتًا بدل الشاشة السوداء.',6)}catch(_){}}
  }else if(!playing||menuOn){zhSimAccumulator=0}
- zhDiagSimMs+=performance.now()-zhSimStart;
+ zhDiagSimMs+=performance.now()-zhDiagSimStart;
  const k=Math.min(1,dt*5);camx+=(me.x-camx)*k;camz+=(me.z-camz)*k;let nearWall=window._zhNearWall||false;window._zhWallCheck=(window._zhWallCheck||0)+1;if(window._zhWallCheck%6===0){nearWall=false;const cr=RM[roomAt(me.x,me.z)],pad=3;for(const w of WALLS){if(w.x1<cr.x0-pad||w.x0>cr.x1+pad||w.z1<cr.z0-pad||w.z0>cr.z1+pad)continue;const dx=Math.max(w.x0-me.x,0,me.x-w.x1),dz=Math.max(w.z0-me.z,0,me.z-w.z1);if(Math.hypot(dx,dz)<2.25&&Math.abs(((w.y0||0)+(w.y1||3))*.5-me.y)<3){nearWall=true;break}}window._zhNearWall=nearWall}const customFlatMap=activeMapId!==0;if(customFlatMap)nearWall=false;const basementView=activeMapId===0&&me.y<-2.5;const camLift=camAuto?(customFlatMap?18:(nearWall?20:18)):camLiftManual,camForward=camAuto?13:camDistManual;
   if(firstPerson){cam.up.set(0,1,0);const fx=aimD.x||0,fz=aimD.z||1;cam.position.set(me.x,me.y+1.58,me.z);cam.lookAt(me.x+fx*6,me.y+1.48,me.z+fz*6)}
   else if(!camAuto&&camPreset===2){cam.up.set(0,0,-1);cam.position.set(camx,me.y+Math.max(30,camLift),camz);cam.lookAt(camx,me.y+.15,camz)}

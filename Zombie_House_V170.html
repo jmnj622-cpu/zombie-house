@@ -2856,7 +2856,7 @@ function loop(){requestAnimationFrame(loop);const zhFrameStart=performance.now()
  const zhFrameSimMs=performance.now()-zhFrameSimStart;
  zhDiagSimMs+=zhFrameSimMs;
  const k=Math.min(1,dt*5);camx+=(me.x-camx)*k;camz+=(me.z-camz)*k;let nearWall=window._zhNearWall||false;window._zhWallCheck=(window._zhWallCheck||0)+1;if(window._zhWallCheck%6===0){nearWall=false;const cr=RM[roomAt(me.x,me.z)],pad=3;for(const w of WALLS){if(w.x1<cr.x0-pad||w.x0>cr.x1+pad||w.z1<cr.z0-pad||w.z0>cr.z1+pad)continue;const dx=Math.max(w.x0-me.x,0,me.x-w.x1),dz=Math.max(w.z0-me.z,0,me.z-w.z1);if(Math.hypot(dx,dz)<2.25&&Math.abs(((w.y0||0)+(w.y1||3))*.5-me.y)<3){nearWall=true;break}}window._zhNearWall=nearWall}const customFlatMap=activeMapId!==0; if(customFlatMap)nearWall=false;const basementView=activeMapId===0&&me.y<-2.5;const camLift=camAuto?(customFlatMap?18:(nearWall?20:18)):camLiftManual,camForward=camAuto?13:camDistManual;
-  if(window.__zhGigaArenaActive&&!firstPerson){cam.up.set(0,1,0);const targetX=zhGigaArenaCenter.x,targetZ=zhGigaArenaCenter.z+12;cam.position.set(me.x,me.y+23,me.z+30);cam.lookAt(targetX,me.y+1.8,targetZ)}
+  if(window.__zhGigaArenaActive&&!firstPerson&&!(zhGigaFight&&zhGigaFight.active)){cam.up.set(0,1,0);const targetX=zhGigaArenaCenter.x,targetZ=zhGigaArenaCenter.z+12;cam.position.set(me.x,me.y+23,me.z+30);cam.lookAt(targetX,me.y+1.8,targetZ)}
   else if(zhGigaFight&&zhGigaFight.active&&!firstPerson){
    // Orbit behind the player's radial direction to keep the player visible at arena edges.
    const dx=me.x-zhGigaArenaCenter.x,dz=me.z-zhGigaArenaCenter.z,dl=Math.max(1,Math.hypot(dx,dz)),ux=dx/dl,uz=dz/dl;
